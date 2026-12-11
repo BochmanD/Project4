@@ -2,11 +2,19 @@
 import { getGroundHeight, getZoneAt, WATER_SURFACE } from "./world.js";
 import { PALETTE } from "./palette.js";
 
-export function drawHud(ctx, player, oxygen, checkpoints, showDebug = false, infoSpots = null) {
+export function drawHud(
+  ctx,
+  player,
+  oxygen,
+  checkpoints,
+  showDebug = false,
+  infoSpots = null,
+  chests = null,
+) {
   const zone = getZoneAt(player.x + player.width / 2, player.y + player.height / 2);
   const depth = Math.max(0, Math.round((player.y + player.height - WATER_SURFACE) / 10));
   ctx.fillStyle = withAlpha(PALETTE.outline, 0.88);
-  ctx.fillRect(6, 6, 126, 45);
+  ctx.fillRect(6, 6, 184, 45);
   ctx.fillStyle = PALETTE.cloud;
   ctx.font = "7px monospace";
   ctx.textBaseline = "top";
@@ -15,10 +23,13 @@ export function drawHud(ctx, player, oxygen, checkpoints, showDebug = false, inf
   ctx.fillText(`Max: ${checkpoints.maxDepth} m`, 11, 29);
   if (infoSpots) {
     ctx.fillText(
-      `Discovered ${infoSpots.discoveredCount}/${infoSpots.totalCount}`,
+      `Spots ${infoSpots.discoveredCount}/${infoSpots.totalCount}`,
       11,
       39,
     );
+    if (chests) {
+      ctx.fillText(`Chests ${chests.openedCount}/${chests.totalCount}`, 75, 39);
+    }
   }
 
   if (showDebug) drawDebug(ctx, player);

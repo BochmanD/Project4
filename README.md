@@ -18,6 +18,9 @@ modules.
   and maximum depth are saved in your browser's local storage.
 - Use **Relaxed mode** in the top navigation to disable oxygen drain. Your
   preference is saved locally, so it remains selected on your next visit.
+- Press **E / Enter** near an info spot or chest, or click/tap its marker.
+  Open the badge panel with **B** or its HUD button; **Esc** closes panels.
+- Info cards and the badge panel pause movement and oxygen; badge toasts do not.
 
 ## Run locally
 
@@ -40,6 +43,15 @@ URL in the page footers with the repository URL.
 - `kelpHobbies`: four objects with `name` and `blurb`.
 - `twilightMilestones`: four objects with `year`, `title`, and `blurb`.
 - `turtleGuide`: one object in an array with `title` and `blurb`.
+- `funFacts`: ten objects with `id`, `rarity` (`common`, `rare`, or
+  `legendary`), and `text`; each chest references one fact by its id.
 
 Replace the `TODO:` values with your own text while keeping the keys and array
 structure. The info cards read these arrays in order.
+
+## Badge definitions
+
+Edit the `BADGES` array in `js/badges.js`. Each definition has `id`, `name`,
+`description`, `hint`, and `howEarned`; set `earnable: false` for future badges
+that should remain locked. Earned badge ids are saved separately from other
+progress.

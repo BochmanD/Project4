@@ -29,5 +29,17 @@
   ],
   "turtleGuide": [
     { "title": "TODO: guide title", "blurb": "TODO: short note" }
+  ],
+  "funFacts": [
+    { "id": "fact-beach", "rarity": "common", "text": "TODO: short beach fact" },
+    { "id": "fact-reef", "rarity": "common", "text": "TODO: short reef fact" },
+    { "id": "fact-kelp", "rarity": "common", "text": "TODO: short kelp fact" },
+    { "id": "fact-night", "rarity": "common", "text": "TODO: short night fact" },
+    { "id": "fact-sand", "rarity": "common", "text": "TODO: short sand fact" },
+    { "id": "fact-trench", "rarity": "common", "text": "TODO: short trench fact" },
+    { "id": "fact-corals", "rarity": "rare", "text": "TODO: short coral fact" },
+    { "id": "fact-current", "rarity": "rare", "text": "TODO: short current fact" },
+    { "id": "fact-glow", "rarity": "rare", "text": "TODO: short glow fact" },
+    { "id": "fact-legendary", "rarity": "legendary", "text": "TODO: short deep-sea fact" }
   ]
 }
