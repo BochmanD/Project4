@@ -1,12 +1,33 @@
 {
-  "name": "TODO",
-  "title": "TODO",
-  "about": "TODO",
-  "interests": ["TODO"],
+  "name": "TODO: name",
+  "title": "TODO: title",
+  "about": "TODO: about text",
+  "interests": ["TODO: interest"],
   "projects": [
     {
-      "name": "TODO",
-      "description": "TODO"
+      "name": "TODO: project name",
+      "description": "TODO: project description"
     }
+  ],
+  "reefLanguages": [
+    { "name": "TODO: language", "level": "TODO: level", "blurb": "TODO: short note" },
+    { "name": "TODO: language", "level": "TODO: level", "blurb": "TODO: short note" },
+    { "name": "TODO: language", "level": "TODO: level", "blurb": "TODO: short note" },
+    { "name": "TODO: language", "level": "TODO: level", "blurb": "TODO: short note" }
+  ],
+  "kelpHobbies": [
+    { "name": "TODO: hobby", "blurb": "TODO: short note" },
+    { "name": "TODO: hobby", "blurb": "TODO: short note" },
+    { "name": "TODO: hobby", "blurb": "TODO: short note" },
+    { "name": "TODO: hobby", "blurb": "TODO: short note" }
+  ],
+  "twilightMilestones": [
+    { "year": "TODO: year", "title": "TODO: milestone", "blurb": "TODO: short note" },
+    { "year": "TODO: year", "title": "TODO: milestone", "blurb": "TODO: short note" },
+    { "year": "TODO: year", "title": "TODO: milestone", "blurb": "TODO: short note" },
+    { "year": "TODO: year", "title": "TODO: milestone", "blurb": "TODO: short note" }
+  ],
+  "turtleGuide": [
+    { "title": "TODO: guide title", "blurb": "TODO: short note" }
   ]
 }

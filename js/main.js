@@ -1,6 +1,7 @@
 // Initializes crisp pixel scaling and advances the game at a fixed 60 Hz.
 import { createCamera, updateCamera } from "./camera.js";
 import { createInput } from "./input.js";
+import { createInfoCard } from "./infoCard.js";
 import { drawHud } from "./hud.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createCheckpointState, updateCheckpoints } from "./checkpoints.js";
@@ -23,6 +24,10 @@ const checkpointState = createCheckpointState();
 const oxygenState = createOxygenState();
 const player = createPlayer(checkpointState.checkpoint);
 const input = createInput();
+const infoCard = createInfoCard({
+  onOpen: () => input.setBlocked(true),
+  onClose: () => input.setBlocked(false),
+});
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
 const relaxedButton = document.querySelector("#relaxed-mode");
 let previousTime = null;
@@ -54,11 +59,13 @@ function frame(timestamp) {
   accumulator += Math.min((timestamp - previousTime) / 1000, MAX_FRAME_TIME);
   previousTime = timestamp;
   while (accumulator >= FIXED_STEP) {
-    if (!oxygenState.recovering) {
-      updatePlayer(player, input.getMovement(), FIXED_STEP);
-      updateCheckpoints(checkpointState, player, FIXED_STEP);
+    if (!infoCard.isOpen()) {
+      if (!oxygenState.recovering) {
+        updatePlayer(player, input.getMovement(), FIXED_STEP);
+        updateCheckpoints(checkpointState, player, FIXED_STEP);
+      }
+      updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     }
-    updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     updateCamera(camera, player, FIXED_STEP);
     updateWorld(FIXED_STEP, camera);
     elapsed += FIXED_STEP;

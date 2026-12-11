@@ -108,6 +108,15 @@ space.
   oxygen recovery and respawns within that session. The saved checkpoint ID is
   reset to the beach; max depth and other stored progress fields are preserved.
 
+## Info Spots - Commit 1
+
+- Added the pixel-style HTML info card and paused player input and oxygen
+  updates while a card is open.
+- Added placeholder content keys `reefLanguages`, `kelpHobbies`,
+  `twilightMilestones`, and `turtleGuide`; documented the content schema.
+- Files changed: `js/infoCard.js`, `js/input.js`, `js/main.js`, `css/style.css`,
+  `data/content.json`, `README.md`, and `docs/PROGRESS.md`.
+
 ## Next Planned Steps
 
 1. Treasure chests: data-driven placement and interaction, using
