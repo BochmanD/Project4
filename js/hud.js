@@ -28,7 +28,7 @@ function drawDebug(ctx, player) {
   ctx.fillStyle = PALETTE.cloud;
   ctx.font = "7px monospace";
   ctx.fillText(
-    `x:${Math.round(player.x)} y:${Math.round(player.y)} g:${getGroundHeight(x)} ${player.mode}`,
+    `x:${Math.round(x)} y:${Math.round(player.y)} g:${getGroundHeight(x)} ${player.mode}`,
     11,
     47,
   );
