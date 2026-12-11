@@ -127,13 +127,22 @@ space.
 - Files changed: `js/infospots.js`, `js/sprites.js`, `js/hud.js`, `js/main.js`,
   and `docs/PROGRESS.md`.
 
+## Treasure Chests - Commit 1
+
+- Added ten terrain-aware chests across the beach and ocean zones, rarity
+  variants, open/closed pixel sprites, E/click interaction, fact cards, and
+  persistent opened state. HUD now shows opened chest progress.
+- Added the `funFacts` content key with six common, three rare, and one
+  legendary TODO fact. Documented its schema in README.
+- Files changed: `js/chests.js`, `js/infoCard.js`, `js/sprites.js`, `js/hud.js`,
+  `js/main.js`, `data/content.json`, `README.md`, and `docs/PROGRESS.md`.
+- LocalStorage key: `ocean-explorer-opened-chests`.
+
 ## Next Planned Steps
 
-1. Treasure chests: data-driven placement and interaction, using
-   `getGroundHeight()` for clear ground/water positions.
-2. Sunken ships: one procedural/data entry per project, placed in the seabed
+1. Sunken ships: one procedural/data entry per project, placed in the seabed
    corridor and linked to project content.
-3. Island chess: NPC, board, turn flow, and match state while keeping it
+2. Island chess: NPC, board, turn flow, and match state while keeping it
    separate from the traversal modules.
-4. Classic view: replace `classic.html` with the traditional portfolio layout;
+3. Classic view: replace `classic.html` with the traditional portfolio layout;
   finish About/Projects and connect `data/content.json`.

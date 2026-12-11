@@ -40,6 +40,8 @@ URL in the page footers with the repository URL.
 - `kelpHobbies`: four objects with `name` and `blurb`.
 - `twilightMilestones`: four objects with `year`, `title`, and `blurb`.
 - `turtleGuide`: one object in an array with `title` and `blurb`.
+- `funFacts`: ten objects with `id`, `rarity` (`common`, `rare`, or
+  `legendary`), and `text`; each chest references one fact by its id.
 
 Replace the `TODO:` values with your own text while keeping the keys and array
 structure. The info cards read these arrays in order.

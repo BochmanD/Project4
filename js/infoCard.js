@@ -51,8 +51,9 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
     if (!entry || overlay.hidden === false) return;
     title.textContent = entry.title ?? "";
     body.textContent = entry.blurb ?? "";
-    level.textContent = entry.level ? `Level: ${entry.level}` : "";
-    level.hidden = !entry.level;
+    const meta = entry.label ?? (entry.level ? `Level: ${entry.level}` : "");
+    level.textContent = meta;
+    level.hidden = !meta;
     previouslyFocused = document.activeElement;
     overlay.hidden = false;
     overlay.setAttribute("aria-hidden", "false");
