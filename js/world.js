@@ -63,9 +63,7 @@ export function getGroundHeight(x) {
   if (x < 1550) return Math.round(interpolate(x, 720, 1550, 590, 610));
   if (x < 2250) return Math.round(interpolate(x, 1550, 2250, 610, 625));
   if (x < 2530) return Math.round(interpolate(x, 2250, 2530, 625, 640));
-  if (x < 2660) return Math.round(interpolate(x, 2530, 2660, 640, 660));
-  if (x < 2820) return Math.round(interpolate(x, 2660, 2820, 660, 420));
-  if (x < 2920) return Math.round(interpolate(x, 2820, 2920, 420, 220));
+  if (x < 2920) return Math.round(interpolate(x, 2530, 2920, 640, 220));
   return Math.round(interpolate(x, 2920, WORLD_WIDTH, 220, 170));
 }
 

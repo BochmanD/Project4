@@ -89,8 +89,24 @@ space.
 - About, Projects, and Classic view are placeholders.
 - No automated test suite or browser E2E setup exists; validate in Live Server
   and at GitHub Pages dimensions.
-- There are no known terrain, oxygen, checkpoint, or ambient-animation bugs from
-  the latest browser validation.
+
+## Island Shoreline Fix
+
+- Root cause: the island approach terrain rose abruptly from ground height 640
+  at x=2530 to 220 at x=2920, while player collision had no step-up handling.
+  The collision sampler also treated the highest point under the full player
+  width as a wall instead of following the ground under the player's center.
+- Fix: make the island approach a continuous slope, follow center ground height
+  for player collision, and step up grounded players by up to 3 pixels per frame.
+  Terrain drawing and collision still use `getGroundHeight()` and `WATER_LEVEL`.
+- Files changed: `js/world.js`, `js/player.js`, `js/main.js`, `js/hud.js`, and
+  `docs/PROGRESS.md`. F3 toggles a temporary x/y/ground/mode debug line.
+
+## Session Checkpoints
+
+- Each page load starts at the beach, while checkpoints remain active for
+  oxygen recovery and respawns within that session. The saved checkpoint ID is
+  reset to the beach; max depth and other stored progress fields are preserved.
 
 ## Next Planned Steps
 

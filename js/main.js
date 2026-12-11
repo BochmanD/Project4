@@ -28,6 +28,7 @@ const relaxedButton = document.querySelector("#relaxed-mode");
 let previousTime = null;
 let accumulator = 0;
 let elapsed = 0;
+let showDebug = false;
 
 if (!context) {
   throw new Error("This browser does not support the canvas 2D context.");
@@ -41,6 +42,12 @@ relaxedButton.addEventListener("click", () => {
 context.imageSmoothingEnabled = false;
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
+window.addEventListener("keydown", (event) => {
+  if (event.key === "F3") {
+    event.preventDefault();
+    showDebug = !showDebug;
+  }
+});
 
 function frame(timestamp) {
   if (previousTime === null) previousTime = timestamp;
@@ -71,7 +78,7 @@ function frame(timestamp) {
   context.translate(-Math.round(camera.x), -Math.round(camera.y));
   drawPlayer(context, player, elapsed);
   context.restore();
-  drawHud(context, player, oxygenState, checkpointState);
+  drawHud(context, player, oxygenState, checkpointState, showDebug);
   requestAnimationFrame(frame);
 }
 
