@@ -1,0 +1,104 @@
+# Project Handoff
+
+## Concept
+
+This is a static pixel-art side-scrolling ocean portfolio game for GitHub Pages.
+The player is a cool beach/swimming character who moves from the beach through
+reef, kelp forest, twilight, seabed, and island areas. The final portfolio
+features will be added later: no info spots, treasure chests, sunken ships, or
+island chess NPC are implemented yet.
+
+## Current Structure
+
+- `index.html` - game page, top navigation, canvas, Relaxed mode toggle, footer.
+- `css/style.css` - responsive page layout, integer-scaled canvas presentation,
+  navigation, and placeholder-page styling.
+- `js/main.js` - entry point, 60 Hz fixed-timestep loop, rendering, and system
+  integration.
+- `js/world.js` - world/zone/checkpoint/vent data, terrain, decorations,
+  procedural world rendering, fixed-time ambient animation, and fish schools.
+- `js/player.js` - walk/swim physics, mode switching, terrain/world-edge
+  collisions, and character draw selection.
+- `js/camera.js` - smooth, rounded, clamped camera tracking.
+- `js/input.js` - keyboard input with a touch hook left for later.
+- `js/hud.js` - canvas depth, max depth, zone, oxygen, warning, and popup UI.
+- `js/oxygen.js` - oxygen constants, drain/refill, vents, low oxygen, and
+  checkpoint fade/recovery.
+- `js/checkpoints.js` - checkpoint activation and guarded localStorage progress.
+- `js/palette.js` - shared limited pixel-art colors.
+- `js/sprites.js` - offscreen sprite maps and pre-rendered/animated character/art
+  helpers.
+- `data/content.json` - placeholder personal portfolio content.
+- `about.html`, `projects.html`, `classic.html` - placeholder pages.
+- `assets/` - reserved for future image assets; currently only `.gitkeep`.
+- `README.md` - controls, mechanics, and local/Pages run instructions.
+
+## Finished and Committed
+
+- Static ES-module project scaffold and GitHub Pages-relative paths.
+- 480x270 low-resolution pixel-art canvas, fixed 60 Hz updates, integer scaling,
+  DPR-aware resizing, and rounded camera/sprite positioning.
+- Procedural beach, ocean zones, parallax decorations, fish, kelp, bubbles,
+  palms, coral, seabed, island, and 24-32 color shared palette.
+- Beach walking and floaty swimming with 4-frame walk/swim art and mode
+  switching.
+- Real shoreline, layered cross-section terrain, solid map edges, and terrain
+  collision recovery.
+- Time-based fish, kelp, bubble, cloud, and other ambient animation.
+- Oxygen drain/refill, low-oxygen warning, bubble vents, and gentle
+  checkpoint recovery.
+- Five data-driven checkpoints, maximum-depth tracking, popup feedback,
+  localStorage persistence, and Relaxed mode persistence.
+
+## Terrain Source of Truth
+
+`js/world.js` exports `WATER_LEVEL` and `getGroundHeight(x)`. It is the single
+source for the continuous shoreline and seabed/island ground profile.
+`drawWorld()` renders sand, wet sand, earth/rock, and shoreline against this
+profile; `player.js` also calls `getGroundHeight()` for walk support and
+collision resolution, including nearest-safe horizontal escape when resolving
+terrain overlap. `isInWater()` and the walk/swim threshold use the same terrain
+and water values. Oxygen vent positions are derived from `getGroundHeight()`;
+future content spots, checkpoint spawns, ships, chests, and NPC interaction
+areas must validate their coordinates against this function and remain in free
+space.
+
+## Conventions and Constants
+
+- Plain HTML, CSS, and vanilla ES modules; no build step, npm, or framework.
+- Keep module responsibilities small and avoid globals outside module scope.
+- Put tuning constants at the top of the relevant module.
+- Main tuning values: `WORLD_WIDTH = 3200`, `WORLD_HEIGHT = 720`,
+  `WATER_LEVEL = 218`, view `480x270`, `FIXED_STEP = 1 / 60`, and
+  `PLAYER_SPRITE_SCALE = 1`.
+- Oxygen tuning in `oxygen.js`: max 100, 3.2 drain/second, 42 refill/second,
+  and 2.1-second recovery.
+- Storage keys: `ocean-explorer-progress` (checkpoint ID and max depth) and
+  `ocean-explorer-relaxed` (Relaxed mode). Wrap localStorage access in
+  `try/catch`.
+- Draw positions and camera offsets as rounded integer pixels; keep
+  `ctx.imageSmoothingEnabled = false`.
+- Character and spot art should remain isolated in `sprites.js`/small modules
+  so replacement art is easy.
+
+## Known Issues / Unfinished
+
+- No active gameplay items are present for info spots, chests, sunken ships,
+  or chess.
+- The personal text and GitHub footer URL remain TODO/placeholder values.
+- About, Projects, and Classic view are placeholders.
+- No automated test suite or browser E2E setup exists; validate in Live Server
+  and at GitHub Pages dimensions.
+- There are no known terrain, oxygen, checkpoint, or ambient-animation bugs from
+  the latest browser validation.
+
+## Next Planned Steps
+
+1. Treasure chests: data-driven placement and interaction, using
+   `getGroundHeight()` for clear ground/water positions.
+2. Sunken ships: one procedural/data entry per project, placed in the seabed
+   corridor and linked to project content.
+3. Island chess: NPC, board, turn flow, and match state while keeping it
+   separate from the traversal modules.
+4. Classic view: replace `classic.html` with the traditional portfolio layout;
+  finish About/Projects and connect `data/content.json`.
