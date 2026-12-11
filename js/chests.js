@@ -134,11 +134,12 @@ function drawSparkle(ctx, chest, time) {
   const pulse = (Math.sin(time * 3 + chest.phase) + 1) / 2;
   const x = chest.x + Math.cos(time * 1.4 + chest.phase) * 13;
   const y = chest.y - 5 + Math.sin(time * 2.2 + chest.phase) * 3;
+  ctx.save();
   ctx.globalAlpha = 0.35 + pulse * 0.65;
   ctx.fillStyle = PALETTE.coralYellow;
   ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
   ctx.fillRect(Math.round(x) - 1, Math.round(y) + 1, 4, 1);
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function drawPrompt(ctx, chest) {

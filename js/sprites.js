@@ -140,7 +140,7 @@ const spriteMaps = {
     "..OFFFFFFFFO..",
     ".OFFFFFFFFFFO.",
     "OMFFFFFFFFFFMO",
-    "OMMMMMMMMMMMM0",
+    "OMMMMMMMMMMMMMO",
     "OMFFFFFFFFFFMO",
     "OFFFFFFFFFFFFO",
     ".OMMMMMMMMMMO.",
@@ -218,8 +218,7 @@ const paletteKeys = {
   N: "snorkel", L: "leaf", l: "leafLight", D: "leafDark", T: "sandShadow",
   t: "sand", a: "sandLight", C: "coral", c: "coralLight", P: "coralPink",
   X: "coralYellow", Q: "cloud", E: "sandBright", K: "kelp", k: "kelpLight",
-  A: "sandLight", U: "earth",
-  0: "oceanLight",
+  A: "sandLight",   U: "earth",
 };
 
 const cache = new Map();

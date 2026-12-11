@@ -138,6 +138,19 @@ space.
   `js/main.js`, `data/content.json`, `README.md`, and `docs/PROGRESS.md`.
 - LocalStorage key: `ocean-explorer-opened-chests`.
 
+## Badge System - Commit 2
+
+- Added progress-derived explorer, treasure, and turtle badges, extensible
+  `awardBadge(id)`, queued three-second toasts, and a B-key/HUD-button panel
+  with locked hints. The panel pauses movement and oxygen; toasts do not.
+- Added locked placeholder definitions for three ships, Lantern Keeper, and
+  Champion; documented editing badge definitions.
+- Files changed: `js/badges.js`, `js/infospots.js`, `js/main.js`, `css/style.css`,
+  `README.md`, and `docs/PROGRESS.md`.
+- `content.json` keys: unchanged; badges use discovered spots and opened chests.
+- LocalStorage key: `ocean-explorer-earned-badges`; earned state is also derived
+  from `ocean-explorer-discovered-spots` and `ocean-explorer-opened-chests`.
+
 ## Next Planned Steps
 
 1. Sunken ships: one procedural/data entry per project, placed in the seabed

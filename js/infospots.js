@@ -101,6 +101,13 @@ export function createInfoSpots(content, infoCard) {
     };
   }
 
+  function getProgress() {
+    return {
+      discoveredSpotIds: [...discovered],
+      completedZoneIds: [...completedZones],
+    };
+  }
+
   function openSpot(spot) {
     const entries = content[spot.contentKey];
     const entry = Array.isArray(entries) ? entries[spot.index] : undefined;
@@ -126,7 +133,7 @@ export function createInfoSpots(content, infoCard) {
     return true;
   }
 
-  return { update, draw, openNearby, openAt, getStatus };
+  return { update, draw, openNearby, openAt, getStatus, getProgress };
 }
 
 function waterSpot(id, zone, x, depth, contentKey, index, sprite, scale) {

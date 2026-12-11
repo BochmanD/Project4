@@ -4,6 +4,7 @@ import { createInput } from "./input.js";
 import { createInfoCard } from "./infoCard.js";
 import { createInfoSpots } from "./infospots.js";
 import { createChests } from "./chests.js";
+import { createBadges } from "./badges.js";
 import { drawHud } from "./hud.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createCheckpointState, updateCheckpoints } from "./checkpoints.js";
@@ -29,6 +30,11 @@ const input = createInput();
 const infoCard = createInfoCard({
   onOpen: () => input.setBlocked(true),
   onClose: () => input.setBlocked(false),
+});
+const badges = createBadges({
+  onOpen: () => input.setBlocked(true),
+  onClose: () => input.setBlocked(false),
+  canOpen: () => !infoCard.isOpen(),
 });
 const contentResponse = await fetch(new URL("../data/content.json", import.meta.url));
 if (!contentResponse.ok) {
@@ -62,7 +68,8 @@ window.addEventListener("keydown", (event) => {
     showDebug = !showDebug;
     return;
   }
-  if (!infoCard.isOpen() && ["e", "E", "Enter"].includes(event.key)) {
+  if (event.key.toLowerCase() === "b" && !infoCard.isOpen()) return;
+  if (!infoCard.isOpen() && !badges.isPanelOpen() && ["e", "E", "Enter"].includes(event.key)) {
     if (chests.openNearby(player) || infoSpots.openNearby(player)) event.preventDefault();
   }
 });
@@ -80,7 +87,7 @@ function frame(timestamp) {
   accumulator += Math.min((timestamp - previousTime) / 1000, MAX_FRAME_TIME);
   previousTime = timestamp;
   while (accumulator >= FIXED_STEP) {
-    if (!infoCard.isOpen()) {
+    if (!infoCard.isOpen() && !badges.isPanelOpen()) {
       if (!oxygenState.recovering) {
         updatePlayer(player, input.getMovement(), FIXED_STEP);
         updateCheckpoints(checkpointState, player, FIXED_STEP);
@@ -88,6 +95,8 @@ function frame(timestamp) {
       updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     }
     infoSpots.update(player, FIXED_STEP);
+    badges.syncProgress(infoSpots.getProgress(), chests.getProgress());
+    badges.update(FIXED_STEP);
     updateCamera(camera, player, FIXED_STEP);
     updateWorld(FIXED_STEP, camera);
     elapsed += FIXED_STEP;
