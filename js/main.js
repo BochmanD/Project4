@@ -6,6 +6,7 @@ import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import {
   drawWorld,
   getAmbientDarkness,
+  updateWorld,
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from "./world.js";
@@ -38,6 +39,7 @@ function frame(timestamp) {
   while (accumulator >= FIXED_STEP) {
     updatePlayer(player, input.getMovement(), FIXED_STEP);
     updateCamera(camera, player, FIXED_STEP);
+    updateWorld(FIXED_STEP, camera);
     elapsed += FIXED_STEP;
     accumulator -= FIXED_STEP;
   }

@@ -4,8 +4,11 @@ import { drawSprite as blitSprite, spritePattern } from "./sprites.js";
 
 export const WORLD_WIDTH = 3200;
 export const WORLD_HEIGHT = 720;
-export const WATER_SURFACE = 180;
-export const BEACH_GROUND = 232;
+export const WATER_LEVEL = 218;
+export const WATER_SURFACE = WATER_LEVEL;
+export const BEACH_GROUND = 214;
+const SHORE_SLOPE_START = 340;
+const SHORE_SLOPE_END = 520;
 
 export const zones = [
   { name: "Beach", bounds: { x: 0, y: 0, width: 430, height: 720 }, backgroundColor: P.sky, ambientDarkness: 0 },
@@ -24,7 +27,7 @@ const waterStops = zones.map(({ bounds, backgroundColor }) => [
 const reefDecorations = makePositions(36, 440, 1040, 280, 475, 29);
 const kelpDecorations = makePositions(46, 900, 1670, 0, 0, 71);
 const seabedDecorations = makePositions(48, 470, 2820, 0, 0, 113);
-const fishSchools = makePositions(7, 500, 1010, 235, 395, 211);
+const fishSchools = createFishSchools();
 const shellPositions = makePositions(35, 420, 2900, 0, 0, 307);
 const beachTexture = spritePattern(document.createElement("canvas").getContext("2d"), "sand1");
 const seabedTexture = spritePattern(document.createElement("canvas").getContext("2d"), "seabed1");
@@ -51,9 +54,12 @@ export function getAmbientDarkness(x) {
   return current.ambientDarkness;
 }
 
-export function seabedAt(x) {
-  if (x < 400) return BEACH_GROUND;
-  if (x < 720) return Math.round(interpolate(x, 400, 720, 580, 590));
+export function getGroundHeight(x) {
+  if (x < SHORE_SLOPE_START) return BEACH_GROUND;
+  if (x < SHORE_SLOPE_END) {
+    return Math.round(interpolate(x, SHORE_SLOPE_START, SHORE_SLOPE_END, BEACH_GROUND, 340));
+  }
+  if (x < 720) return Math.round(interpolate(x, 520, 720, 580, 590));
   if (x < 1550) return Math.round(interpolate(x, 720, 1550, 590, 610));
   if (x < 2250) return Math.round(interpolate(x, 1550, 2250, 610, 625));
   if (x < 2530) return Math.round(interpolate(x, 2250, 2530, 625, 640));
@@ -62,9 +68,28 @@ export function seabedAt(x) {
   return Math.round(interpolate(x, 2820, WORLD_WIDTH, 420, 365));
 }
 
-export function isInWater(x) {
-  return x >= 400 && x < WORLD_WIDTH;
+export function seabedAt(x) {
+  return getGroundHeight(x);
 }
+
+export function isInWater(x) {
+  return x >= SHORE_SLOPE_START && x < WORLD_WIDTH
+    && getGroundHeight(x) > WATER_LEVEL;
+}
+
+export function updateWorld(deltaTime, camera) {
+  ambientTime += deltaTime;
+  fishSchools.forEach((school) => {
+    const margin = 160;
+    if (school.x + school.width < camera.x - margin
+      || school.x > camera.x + 480 + margin
+      || school.y < camera.y - margin
+      || school.y > camera.y + 270 + margin) return;
+    updateFishSchool(school, deltaTime);
+  });
+}
+
+let ambientTime = 0;
 
 export function drawWorld(ctx, camera, time, ambientDarkness) {
   const cameraX = Math.round(camera.x);
@@ -130,47 +155,20 @@ function drawWorldBase(ctx) {
   const gradient = ctx.createLinearGradient(0, 0, WORLD_WIDTH, 0);
   waterStops.forEach(([position, color]) => gradient.addColorStop(position, color));
   ctx.fillStyle = gradient;
-  ctx.fillRect(400, WATER_SURFACE, WORLD_WIDTH - 400, WORLD_HEIGHT - WATER_SURFACE);
+  ctx.fillRect(SHORE_SLOPE_START, WATER_SURFACE, WORLD_WIDTH - SHORE_SLOPE_START, WORLD_HEIGHT - WATER_SURFACE);
 
   const depth = ctx.createLinearGradient(0, WATER_SURFACE, 0, 670);
   depth.addColorStop(0, withAlpha(P.foam, 0.13));
   depth.addColorStop(0.46, withAlpha(P.deepBlue, 0.08));
   depth.addColorStop(1, withAlpha(P.outline, 0.56));
   ctx.fillStyle = depth;
-  ctx.fillRect(400, WATER_SURFACE, WORLD_WIDTH - 400, WORLD_HEIGHT - WATER_SURFACE);
+  ctx.fillRect(SHORE_SLOPE_START, WATER_SURFACE, WORLD_WIDTH - SHORE_SLOPE_START, WORLD_HEIGHT - WATER_SURFACE);
 }
 
 function drawBeachAndIsland(ctx, time) {
-  ctx.fillStyle = P.sand;
-  ctx.beginPath();
-  ctx.moveTo(0, 218);
-  ctx.lineTo(366, 218);
-  ctx.lineTo(430, 230);
-  ctx.lineTo(492, 284);
-  ctx.lineTo(520, 350);
-  ctx.lineTo(0, 350);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = beachTexture;
-  ctx.fillRect(0, 218, 490, 130);
-  ctx.fillStyle = P.sandBright;
-  ctx.fillRect(0, 218, 376, 5);
-  ctx.fillStyle = P.sandShadow;
-  ctx.fillRect(0, 342, 520, 8);
-  drawSandTexture(ctx, 6, 0, 420, 340);
-
-  ctx.fillStyle = P.sand;
-  ctx.beginPath();
-  ctx.moveTo(2780, 180);
-  ctx.lineTo(2930, 150);
-  ctx.lineTo(3070, 158);
-  ctx.lineTo(3200, 128);
-  ctx.lineTo(3200, 435);
-  ctx.lineTo(2820, 430);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = P.sandBright;
-  ctx.fillRect(2920, 151, 110, 5);
+  drawTerrainCrossSection(ctx);
+  drawBeachSurface(ctx);
+  drawIslandSurface(ctx);
   drawSprite(ctx, "palmShort", 2998 + Math.round(Math.sin(time * 0.7) * 2), 104, { scale: 2 });
   drawSprite(ctx, "palmLean", 3134 + Math.round(Math.sin(time * 0.7 + 1) * 2), 107, { scale: 2 });
   drawSprite(ctx, "coconut", 3056, 125);
@@ -181,23 +179,74 @@ function drawBeachAndIsland(ctx, time) {
   drawSprite(ctx, "palmShort", 314 + Math.round(Math.sin(time * 0.7 + 1) * 2), 174, { scale: 2 });
   drawSprite(ctx, "coconut", 106, 170);
   drawSprite(ctx, "coconut", 356, 183);
-  drawSprite(ctx, "towel", 188, 218, { scale: 2 });
-  drawSprite(ctx, "umbrella", 240, 198, { scale: 2 });
+  drawSprite(ctx, "towel", 188, 208, { scale: 2 });
+  drawSprite(ctx, "umbrella", 240, 174, { scale: 2 });
   drawSprite(ctx, "starfish", 38, 282);
   drawSprite(ctx, "shell", 128, 300);
   drawSprite(ctx, "shell", 390, 272);
   drawSprite(ctx, "rock", 452, 290, { scale: 2 });
   drawSprite(ctx, "grass", 10, 212);
-  drawSprite(ctx, "grass", 350, 209);
+  drawSprite(ctx, "grass", 350, 196);
 }
 
-function drawSandTexture(ctx, startX, startY, endX, endY) {
-  for (let y = startY; y < endY; y += 16) {
-    for (let x = startX; x < endX; x += 16) {
-      const ground = x < 490 ? 218 : seabedAt(x);
-      if (y < ground || y > ground + 45) continue;
-      drawSprite(ctx, "sand2", x, y);
+function drawTerrainCrossSection(ctx) {
+  fillTerrain(ctx, 0, WORLD_WIDTH, 0, 24, P.sand);
+  fillTerrain(ctx, 0, WORLD_WIDTH, 24, 76, P.sandShadow);
+  fillTerrain(ctx, 0, WORLD_WIDTH, 76, WORLD_HEIGHT, P.earth);
+  fillTerrain(ctx, 0, SHORE_SLOPE_END, 0, 20, beachTexture);
+  fillTerrain(ctx, SHORE_SLOPE_END, WORLD_WIDTH, 0, 18, seabedTexture);
+  for (let x = 0; x < WORLD_WIDTH; x += 48) {
+    const ground = getGroundHeight(x);
+    ctx.fillStyle = x < SHORE_SLOPE_END ? P.sandLight : P.sandShadow;
+    ctx.fillRect(x, ground, 18, 2);
+    ctx.fillStyle = P.earth;
+    ctx.fillRect(x + 24, ground + 28, 12, 2);
+  }
+}
+
+function fillTerrain(ctx, startX, endX, offsetTop, offsetBottom, fillStyle) {
+  ctx.fillStyle = fillStyle;
+  for (let x = startX; x < endX; x += 4) {
+    const ground = getGroundHeight(x);
+    const top = ground + offsetTop;
+    const bottom = offsetBottom === WORLD_HEIGHT
+      ? WORLD_HEIGHT
+      : Math.min(ground + offsetBottom, WORLD_HEIGHT);
+    if (bottom > top) ctx.fillRect(Math.round(x), Math.round(top), 4, Math.ceil(bottom - top));
+  }
+}
+
+function drawBeachSurface(ctx) {
+  ctx.fillStyle = P.sandBright;
+  ctx.fillRect(0, BEACH_GROUND, SHORE_SLOPE_START, 3);
+  ctx.fillStyle = P.sand;
+  ctx.beginPath();
+  ctx.moveTo(SHORE_SLOPE_START, BEACH_GROUND);
+  ctx.lineTo(SHORE_SLOPE_END, getGroundHeight(SHORE_SLOPE_END));
+  ctx.lineTo(SHORE_SLOPE_END, WORLD_HEIGHT);
+  ctx.lineTo(SHORE_SLOPE_START, WORLD_HEIGHT);
+  ctx.closePath();
+  ctx.fill();
+  for (let x = SHORE_SLOPE_START; x < SHORE_SLOPE_END; x += 4) {
+    const ground = getGroundHeight(x);
+    if (ground <= WATER_LEVEL) continue;
+    ctx.fillStyle = P.sandShadow;
+    ctx.fillRect(x, ground - 3, 5, 3);
+    if (x % 12 === 0) {
+      ctx.fillStyle = P.foam;
+      ctx.fillRect(x, ground - 1, 4, 1);
     }
+  }
+}
+
+function drawIslandSurface(ctx) {
+  ctx.fillStyle = P.sandBright;
+  for (let x = 2820; x < WORLD_WIDTH; x += 4) {
+    const ground = getGroundHeight(x);
+    ctx.fillStyle = P.sand;
+    ctx.fillRect(x, 0, 4, ground);
+    ctx.fillStyle = P.sandBright;
+    ctx.fillRect(x, ground, 4, 3);
   }
 }
 
@@ -234,7 +283,7 @@ function drawRays(ctx, time) {
   ctx.restore();
 }
 
-function drawFarSilhouettes(ctx, cameraX, cameraY, time) {
+function drawFarSilhouettes(ctx, cameraX, cameraY) {
   for (let index = 0; index < 15; index += 1) {
     const x = 475 + index * 195;
     const y = 425 + (index % 3) * 25;
@@ -242,14 +291,10 @@ function drawFarSilhouettes(ctx, cameraX, cameraY, time) {
       x - Math.round(cameraX * 0.78), y - Math.round(cameraY * 0.75),
       { scale: 2 });
   }
-  for (let index = 0; index < fishSchools.length; index += 1) {
-    const [baseX, baseY, spread] = fishSchools[index];
-    for (let fish = 0; fish < 4; fish += 1) {
-      const x = 480 + ((baseX - 480 + time * (14 + index * 2) + fish * 24) % 520);
-      const y = baseY + Math.round(Math.sin(time * 1.8 + fish + index) * (4 + spread));
-      drawSprite(ctx, "fish", x, y, { flipX: (index + Math.floor(time * 2)) % 2 === 0 });
-    }
-  }
+  fishSchools.forEach((school) => school.fish.forEach((fish) => {
+    if (!isVisible(fish.x, fish.y, cameraX, cameraY, 20, 12)) return;
+    drawSprite(ctx, "fish", fish.x, fish.y, { flipX: fish.direction < 0 });
+  }));
 }
 
 function drawReef(ctx, cameraX, cameraY) {
@@ -290,21 +335,8 @@ function drawKelp(ctx, cameraX, cameraY, time) {
 }
 
 function drawSeabed(ctx, cameraX, cameraY) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(400, seabedAt(400));
-  for (let x = 400; x <= WORLD_WIDTH; x += 16) ctx.lineTo(x, seabedAt(x));
-  ctx.lineTo(WORLD_WIDTH, WORLD_HEIGHT);
-  ctx.lineTo(400, WORLD_HEIGHT);
-  ctx.closePath();
-  ctx.fillStyle = P.sand;
-  ctx.fill();
-  ctx.fillStyle = seabedTexture;
-  ctx.fill();
-  ctx.restore();
-
   seabedDecorations.forEach(([x], index) => {
-    const y = seabedAt(x) - 9;
+    const y = getGroundHeight(x) - 9;
     if (!isVisible(x, y, cameraX, cameraY, 20, 24)) return;
     if (index % 4 === 0) drawSprite(ctx, "rock", x, y - 8, { scale: 2 });
     else if (index % 3 === 0) drawSprite(ctx, "pebble", x, y);
@@ -321,6 +353,66 @@ function drawSeabed(ctx, cameraX, cameraY) {
 
   drawSprite(ctx, "rock", 2480, seabedAt(2480) - 28, { scale: 3 });
   drawSprite(ctx, "rock", 2630, seabedAt(2630) - 24, { scale: 2 });
+}
+
+function createFishSchools() {
+  const rng = createRandom(211);
+  return Array.from({ length: 7 }, (_, index) => {
+    const bounds = {
+      left: 500 + index * 62,
+      right: Math.min(1040, 620 + index * 62),
+      top: 242 + (index % 3) * 55,
+      bottom: 448 + (index % 2) * 28,
+    };
+    const x = bounds.left + rng() * (bounds.right - bounds.left);
+    const y = bounds.top + rng() * (bounds.bottom - bounds.top);
+    const direction = rng() < 0.5 ? -1 : 1;
+    return {
+      x,
+      y,
+      width: 84,
+      bounds,
+      fish: Array.from({ length: 4 }, (_, fishIndex) => ({
+        x: x + fishIndex * 20,
+        y: y + (fishIndex % 2) * 12,
+        direction,
+        speed: 10 + rng() * 12,
+        verticalSpeed: 3 + rng() * 5,
+        wanderTimer: 1 + rng() * 3,
+        phase: rng() * Math.PI * 2,
+        wanderTarget: y + (rng() - 0.5) * 32,
+      })),
+    };
+  });
+}
+
+function updateFishSchool(school, deltaTime) {
+  school.fish.forEach((fish, index) => {
+    fish.wanderTimer -= deltaTime;
+    if (fish.wanderTimer <= 0) {
+      fish.wanderTimer = 1.2 + ((fish.phase + ambientTime) % 2.8);
+      fish.wanderTarget = school.bounds.top
+        + ((fish.phase * 37 + ambientTime * 11) % (school.bounds.bottom - school.bounds.top));
+    }
+    const targetDirection = fish.x <= school.bounds.left + 8
+      ? 1
+      : fish.x >= school.bounds.right - 8 ? -1 : Math.sign(fish.direction) || 1;
+    fish.direction += (targetDirection - fish.direction) * Math.min(1, deltaTime * 2);
+    fish.x = clamp(fish.x + fish.direction * fish.speed * deltaTime, school.bounds.left, school.bounds.right);
+    const wave = Math.sin(ambientTime * fish.verticalSpeed * 0.25 + fish.phase + index) * 5;
+    fish.y = clamp(fish.y + (fish.wanderTarget + wave - fish.y) * deltaTime * 0.7, school.bounds.top, school.bounds.bottom);
+  });
+  school.x = Math.min(...school.fish.map(({ x }) => x));
+  school.y = Math.min(...school.fish.map(({ y }) => y));
+  school.width = Math.max(...school.fish.map(({ x }) => x)) - school.x + 20;
+}
+
+function createRandom(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return (state - 1) / 2147483646;
+  };
 }
 
 function drawDitherTransitions(ctx, cameraX, cameraY) {

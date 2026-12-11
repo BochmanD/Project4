@@ -1,5 +1,11 @@
 // Player physics and sprite selection; replace the sprite maps to swap character art.
-import { WORLD_WIDTH, WATER_SURFACE, isInWater, seabedAt } from "./world.js";
+import {
+  getGroundHeight,
+  isInWater,
+  WATER_LEVEL,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+} from "./world.js";
 import { drawSprite, PLAYER_SPRITE_SCALE } from "./sprites.js";
 import { PALETTE } from "./palette.js";
 
@@ -12,6 +18,9 @@ const SWIM_DRAG = 0.94;
 const MAX_WALK_SPEED = 82;
 const MAX_SWIM_SPEED = 76;
 const GRAVITY = 520;
+const SUBMERGED_THRESHOLD = 12;
+const SURFACE_CLEARANCE = 8;
+const SHORELINE_END = 520;
 
 export function createPlayer() {
   return {
@@ -25,19 +34,23 @@ export function createPlayer() {
     facing: 1,
     animationTime: 0,
     frame: 0,
+    grounded: true,
+    swimTime: 0,
+    shoreWalking: false,
   };
 }
 
 export function updatePlayer(player, movement, deltaTime) {
   player.animationTime += deltaTime;
+  const wasSwimming = player.mode === "swim";
+  if (wasSwimming) player.swimTime += deltaTime;
+  else player.swimTime = 0;
   if (Math.abs(player.velocityX) + Math.abs(player.velocityY) > 4) {
     player.frame = Math.floor(player.animationTime * 9) % 4;
   } else {
     player.frame = Math.floor(player.animationTime * 2) % 2;
   }
-  player.mode = isInWater(player.x + WIDTH / 2) ? "swim" : "walk";
-
-  if (player.mode === "walk") {
+  if (!wasSwimming) {
     player.velocityX += movement.x * WALK_ACCELERATION * deltaTime;
     player.velocityX *= Math.pow(WALK_DRAG, deltaTime * 60);
     player.velocityX = clamp(player.velocityX, -MAX_WALK_SPEED, MAX_WALK_SPEED);
@@ -46,10 +59,6 @@ export function updatePlayer(player, movement, deltaTime) {
 
     player.x += player.velocityX * deltaTime;
     player.y += player.velocityY * deltaTime;
-    if (player.x < 400 && player.y + HEIGHT >= 232) {
-      player.y = 232 - HEIGHT;
-      player.velocityY = 0;
-    }
   } else {
     player.velocityX += movement.x * SWIM_ACCELERATION * deltaTime;
     player.velocityY += movement.y * SWIM_ACCELERATION * deltaTime;
@@ -61,14 +70,32 @@ export function updatePlayer(player, movement, deltaTime) {
 
     player.x += player.velocityX * deltaTime;
     player.y += player.velocityY * deltaTime;
-    player.y = clamp(player.y, WATER_SURFACE - HEIGHT + 3, seabedAt(player.x + WIDTH / 2) - HEIGHT - 2);
-    if (player.y === WATER_SURFACE - HEIGHT + 3 || player.y + HEIGHT >= seabedAt(player.x + WIDTH / 2) - 2) {
-      player.velocityY = 0;
-    }
   }
 
   player.x = clamp(player.x, 0, WORLD_WIDTH - WIDTH);
-  player.y = clamp(player.y, 0, 688);
+  player.y = clamp(player.y, 0, WORLD_HEIGHT - HEIGHT);
+  resolveTerrainCollision(player);
+
+  const centerX = player.x + WIDTH / 2;
+  const feetY = player.y + HEIGHT;
+  if (wasSwimming) {
+    if (player.grounded && centerX < SHORELINE_END
+      && (movement.x <= 0 || player.swimTime > 0.35)) {
+      player.shoreWalking = true;
+    }
+    if (centerX >= SHORELINE_END) player.shoreWalking = false;
+    player.mode = isInWater(centerX) && !player.shoreWalking ? "swim" : "walk";
+  } else {
+    if (player.shoreWalking && centerX < SHORELINE_END && player.grounded) {
+      player.mode = "walk";
+    } else {
+      player.shoreWalking = false;
+      player.mode = isInWater(centerX) && feetY >= WATER_LEVEL + SUBMERGED_THRESHOLD
+        ? "swim"
+        : "walk";
+    }
+  }
+  resolveTerrainCollision(player);
 }
 
 export function drawPlayer(ctx, player, time) {
@@ -90,4 +117,27 @@ export function drawPlayer(ctx, player, time) {
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
+}
+
+function resolveTerrainCollision(player) {
+  const footPoints = [player.x + 2, player.x + WIDTH / 2, player.x + WIDTH - 2];
+  const ground = Math.min(...footPoints.map(getGroundHeight));
+  if (player.y + HEIGHT > ground) {
+    player.y = ground - HEIGHT;
+    player.velocityY = 0;
+    player.grounded = true;
+  } else {
+    player.grounded = player.y + HEIGHT >= ground - 1;
+  }
+
+  if (player.mode === "swim" && player.y < WATER_LEVEL - HEIGHT + SURFACE_CLEARANCE) {
+    player.y = WATER_LEVEL - HEIGHT + SURFACE_CLEARANCE;
+    player.velocityY = Math.max(0, player.velocityY);
+  }
+
+  player.x = clamp(player.x, 0, WORLD_WIDTH - WIDTH);
+  player.y = clamp(player.y, 0, WORLD_HEIGHT - HEIGHT);
+  if (player.x === 0) player.velocityX = Math.max(0, player.velocityX);
+  if (player.x === WORLD_WIDTH - WIDTH) player.velocityX = Math.min(0, player.velocityX);
+  if (player.y === WORLD_HEIGHT - HEIGHT) player.velocityY = Math.min(0, player.velocityY);
 }
