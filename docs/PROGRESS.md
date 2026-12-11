@@ -102,6 +102,12 @@ space.
 - Files changed: `js/world.js`, `js/player.js`, `js/main.js`, `js/hud.js`, and
   `docs/PROGRESS.md`. F3 toggles a temporary x/y/ground/mode debug line.
 
+## Session Checkpoints
+
+- Each page load starts at the beach, while checkpoints remain active for
+  oxygen recovery and respawns within that session. The saved checkpoint ID is
+  reset to the beach; max depth and other stored progress fields are preserved.
+
 ## Next Planned Steps
 
 1. Treasure chests: data-driven placement and interaction, using

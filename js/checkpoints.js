@@ -9,18 +9,17 @@ export function createCheckpointState() {
   let saved = {};
   try {
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}");
-    if (stored && typeof stored === "object") saved = stored;
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) saved = stored;
   } catch {
     saved = {};
   }
-  const checkpoint = checkpoints.find(({ id }) => id === saved.checkpointId) ?? checkpoints[0];
   const state = {
-    checkpoint,
+    checkpoint: checkpoints[0],
     maxDepth: Number.isFinite(saved.maxDepth) ? Math.max(0, saved.maxDepth) : 0,
     notification: "",
     notificationTime: 0,
   };
-  if (!saved.checkpointId) saveProgress(state);
+  saveProgress(state, true);
   return state;
 }
 
@@ -49,12 +48,14 @@ export function updateCheckpoints(state, player, deltaTime) {
   return true;
 }
 
-function saveProgress(state) {
+function saveProgress(state, resetCheckpoint = false) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      checkpointId: state.checkpoint.id,
-      maxDepth: state.maxDepth,
-    }));
+    let saved = {};
+    const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}");
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) saved = stored;
+    saved.maxDepth = state.maxDepth;
+    if (resetCheckpoint) saved.checkpointId = checkpoints[0].id;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   } catch {
     // Progress remains available for the current page even if storage is blocked.
   }
