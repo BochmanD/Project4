@@ -1,12 +1,14 @@
-// Player physics and pixel sprite drawing live together for easy sprite replacement.
+// Player physics and sprite selection; replace the sprite maps to swap character art.
 import { WORLD_WIDTH, WATER_SURFACE, isInWater, seabedAt } from "./world.js";
+import { drawSprite, PLAYER_SPRITE_SCALE } from "./sprites.js";
+import { PALETTE } from "./palette.js";
 
-const WIDTH = 16;
-const HEIGHT = 20;
+const WIDTH = 24 * PLAYER_SPRITE_SCALE;
+const HEIGHT = 32 * PLAYER_SPRITE_SCALE;
 const WALK_ACCELERATION = 520;
 const SWIM_ACCELERATION = 330;
-const WALK_DRAG = 0.78;
-const SWIM_DRAG = 0.88;
+const WALK_DRAG = 0.92;
+const SWIM_DRAG = 0.94;
 const MAX_WALK_SPEED = 82;
 const MAX_SWIM_SPEED = 76;
 const GRAVITY = 520;
@@ -22,11 +24,17 @@ export function createPlayer() {
     mode: "walk",
     facing: 1,
     animationTime: 0,
+    frame: 0,
   };
 }
 
 export function updatePlayer(player, movement, deltaTime) {
   player.animationTime += deltaTime;
+  if (Math.abs(player.velocityX) + Math.abs(player.velocityY) > 4) {
+    player.frame = Math.floor(player.animationTime * 9) % 4;
+  } else {
+    player.frame = Math.floor(player.animationTime * 2) % 2;
+  }
   player.mode = isInWater(player.x + WIDTH / 2) ? "swim" : "walk";
 
   if (player.mode === "walk") {
@@ -60,66 +68,24 @@ export function updatePlayer(player, movement, deltaTime) {
   }
 
   player.x = clamp(player.x, 0, WORLD_WIDTH - WIDTH);
-  player.y = clamp(player.y, 0, 1380);
+  player.y = clamp(player.y, 0, 688);
 }
 
 export function drawPlayer(ctx, player, time) {
-  const x = Math.round(player.x);
-  const y = Math.round(player.y);
-  const swimming = player.mode === "swim";
-  const kick = Math.sin(time * (swimming ? 10 : 8)) > 0 ? 2 : 0;
-  const direction = player.facing;
-  ctx.save();
-  if (direction < 0) {
-    ctx.translate(x + WIDTH, 0);
-    ctx.scale(-1, 1);
-  } else {
-    ctx.translate(x, 0);
+  const moving = Math.abs(player.velocityX) + Math.abs(player.velocityY) > 4;
+  const frame = moving ? player.frame : player.frame % 2;
+  const sprite = player.mode === "swim"
+    ? `playerSwim${frame + 1}`
+    : moving ? `playerWalk${frame + 1}` : `playerIdle${frame + 1}`;
+  drawSprite(ctx, sprite, Math.round(player.x), Math.round(player.y), {
+    scale: PLAYER_SPRITE_SCALE,
+    flipX: player.facing < 0,
+  });
+  if (player.mode === "swim" && Math.floor(time * 3) % 2 === 0) {
+    ctx.fillStyle = PALETTE.foam;
+    ctx.fillRect(Math.round(player.x) - 5, Math.round(player.y) + 10, 2, 2);
+    ctx.fillRect(Math.round(player.x) - 9, Math.round(player.y) + 17, 2, 2);
   }
-
-  if (swimming) {
-    ctx.fillStyle = "#25394e";
-    ctx.fillRect(1, y + 15 + kick, 6, 3);
-    ctx.fillRect(8, y + 15 + (2 - kick), 6, 3);
-  } else {
-    ctx.fillStyle = "#26384c";
-    ctx.fillRect(2, y + 16, 5, 4);
-    ctx.fillRect(9, y + 16, 5, 4);
-  }
-
-  ctx.fillStyle = "#e84d67";
-  ctx.fillRect(2, y + 12, 12, 5);
-  ctx.fillStyle = "#ffcc67";
-  ctx.fillRect(3, y + 7, 10, 6);
-  ctx.fillStyle = "#efb98e";
-  ctx.fillRect(4, y + 1, 8, 8);
-  ctx.fillRect(2, y + 4, 2, 4);
-  ctx.fillStyle = "#172b40";
-  ctx.fillRect(3, y + 3, 10, 3);
-  ctx.fillStyle = "#c6f6ed";
-  ctx.fillRect(4, y + 6, 4, 2);
-  ctx.fillRect(9, y + 6, 3, 2);
-  ctx.fillStyle = "#172b40";
-  ctx.fillRect(7, y + 6, 2, 1);
-
-  if (swimming) {
-    ctx.fillStyle = "#efb98e";
-    ctx.fillRect(0, y + 9 + kick, 4, 3);
-    ctx.fillRect(12, y + 9 + (2 - kick), 4, 3);
-    drawBubbles(ctx, x, y, time);
-  } else {
-    ctx.fillStyle = "#efb98e";
-    ctx.fillRect(0, y + 10 + kick, 3, 3);
-    ctx.fillRect(13, y + 10 + (2 - kick), 3, 3);
-  }
-  ctx.restore();
-}
-
-function drawBubbles(ctx, x, y, time) {
-  const rise = Math.floor(time * 12) % 8;
-  ctx.strokeStyle = "#e0ffff";
-  ctx.strokeRect(x - 5, y + 8 - rise, 2, 2);
-  if (rise > 3) ctx.strokeRect(x - 9, y + 12 - (rise - 3), 2, 2);
 }
 
 function clamp(value, min, max) {

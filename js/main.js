@@ -1,40 +1,70 @@
-// Initializes the canvas and runs the fixed-resolution game loop.
+// Initializes crisp pixel scaling and advances the game at a fixed 60 Hz.
 import { createCamera, updateCamera } from "./camera.js";
 import { createInput } from "./input.js";
 import { drawHud } from "./hud.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
-import { drawWorld, getZoneAt, WORLD_HEIGHT, WORLD_WIDTH } from "./world.js";
+import {
+  drawWorld,
+  getAmbientDarkness,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+} from "./world.js";
 
-const VIEW_WIDTH = 320;
-const VIEW_HEIGHT = 180;
+const VIEW_WIDTH = 480;
+const VIEW_HEIGHT = 270;
+const FIXED_STEP = 1 / 60;
+const MAX_FRAME_TIME = 0.25;
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
 const player = createPlayer();
 const input = createInput();
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
-let previousTime = 0;
+let previousTime = null;
+let accumulator = 0;
 let elapsed = 0;
 
 if (!context) {
   throw new Error("This browser does not support the canvas 2D context.");
 }
 
-function frame(timestamp) {
-  const deltaTime = Math.min((timestamp - previousTime) / 1000 || 0, 1 / 30);
-  previousTime = timestamp;
-  elapsed += deltaTime;
-  updatePlayer(player, input.getMovement(), deltaTime);
-  updateCamera(camera, player, deltaTime);
+context.imageSmoothingEnabled = false;
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 
-  const zone = getZoneAt(player.x + player.width / 2, player.y + player.height / 2);
+function frame(timestamp) {
+  if (previousTime === null) previousTime = timestamp;
+  accumulator += Math.min((timestamp - previousTime) / 1000, MAX_FRAME_TIME);
+  previousTime = timestamp;
+  while (accumulator >= FIXED_STEP) {
+    updatePlayer(player, input.getMovement(), FIXED_STEP);
+    updateCamera(camera, player, FIXED_STEP);
+    elapsed += FIXED_STEP;
+    accumulator -= FIXED_STEP;
+  }
+
   context.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-  drawWorld(context, camera, elapsed, zone.ambientDarkness);
+  context.imageSmoothingEnabled = false;
+  drawWorld(context, camera, elapsed, getAmbientDarkness(player.x + player.width / 2));
   context.save();
   context.translate(-Math.round(camera.x), -Math.round(camera.y));
   drawPlayer(context, player, elapsed);
   context.restore();
   drawHud(context, player);
   requestAnimationFrame(frame);
+}
+
+function resizeCanvas() {
+  const shell = canvas.parentElement;
+  const ratio = window.devicePixelRatio || 1;
+  const style = window.getComputedStyle(shell);
+  const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const availableWidth = (shell.clientWidth - horizontalPadding) * ratio;
+  const availableHeight = (shell.clientHeight - verticalPadding) * ratio;
+  const fitScale = Math.min(availableWidth / VIEW_WIDTH, availableHeight / VIEW_HEIGHT);
+  const pixelScale = fitScale >= 1 ? Math.floor(fitScale) : fitScale;
+  canvas.style.width = `${VIEW_WIDTH * pixelScale / ratio}px`;
+  canvas.style.height = `${VIEW_HEIGHT * pixelScale / ratio}px`;
 }
 
 requestAnimationFrame(frame);
