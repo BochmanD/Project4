@@ -30,3 +30,16 @@ All page and module references use relative paths.
 
 Edit `data/content.json` to add portfolio text. Replace the placeholder GitHub
 URL in the page footers with the repository URL.
+
+## `data/content.json` schema
+
+- `name`, `title`, and `about`: short strings for the portfolio identity and bio.
+- `interests`: an array of interest strings.
+- `projects`: an array of objects with `name` and `description`.
+- `reefLanguages`: four objects with `name`, `level`, and `blurb`.
+- `kelpHobbies`: four objects with `name` and `blurb`.
+- `twilightMilestones`: four objects with `year`, `title`, and `blurb`.
+- `turtleGuide`: one object in an array with `title` and `blurb`.
+
+Replace the `TODO:` values with your own text while keeping the keys and array
+structure. The info cards read these arrays in order.

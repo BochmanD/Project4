@@ -6,16 +6,21 @@ const movementKeys = new Set([
 ]);
 
 export function createInput() {
+  let blocked = false;
   window.addEventListener("keydown", handleKeyDown);
   window.addEventListener("keyup", handleKeyUp);
   window.addEventListener("blur", clearKeys);
   return {
-    getMovement: () => ({
+    getMovement: () => blocked ? { x: 0, y: 0 } : {
       x: Number(keys.has("ArrowRight") || keys.has("d") || keys.has("D"))
         - Number(keys.has("ArrowLeft") || keys.has("a") || keys.has("A")),
       y: Number(keys.has("ArrowDown") || keys.has("s") || keys.has("S"))
         - Number(keys.has("ArrowUp") || keys.has("w") || keys.has("W")),
-    }),
+    },
+    setBlocked: (value) => {
+      blocked = value;
+      clearKeys();
+    },
     setTouchMovement: () => {},
   };
 }
