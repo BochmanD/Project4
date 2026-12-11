@@ -9,6 +9,16 @@ modules.
 - **A / D** or **Left / Right**: walk and swim horizontally
 - **W / S** or **Up / Down**: swim vertically
 
+## Game mechanics
+
+- Oxygen drains gradually while swimming and refills on the beach, at the
+  surface, or when you swim into a glowing bubble vent. Low oxygen flashes a
+  warning; running out gently returns you to your last checkpoint.
+- Touch a glowing buoy to save it as your checkpoint. The latest checkpoint
+  and maximum depth are saved in your browser's local storage.
+- Use **Relaxed mode** in the top navigation to disable oxygen drain. Your
+  preference is saved locally, so it remains selected on your next visit.
+
 ## Run locally
 
 Open the project folder in VS Code, install the **Live Server** extension if

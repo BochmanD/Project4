@@ -3,6 +3,8 @@ import { createCamera, updateCamera } from "./camera.js";
 import { createInput } from "./input.js";
 import { drawHud } from "./hud.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
+import { createCheckpointState, updateCheckpoints } from "./checkpoints.js";
+import { createOxygenState, setRelaxedMode, updateOxygen } from "./oxygen.js";
 import {
   drawWorld,
   getAmbientDarkness,
@@ -17,9 +19,12 @@ const FIXED_STEP = 1 / 60;
 const MAX_FRAME_TIME = 0.25;
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
-const player = createPlayer();
+const checkpointState = createCheckpointState();
+const oxygenState = createOxygenState();
+const player = createPlayer(checkpointState.checkpoint);
 const input = createInput();
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
+const relaxedButton = document.querySelector("#relaxed-mode");
 let previousTime = null;
 let accumulator = 0;
 let elapsed = 0;
@@ -28,6 +33,11 @@ if (!context) {
   throw new Error("This browser does not support the canvas 2D context.");
 }
 
+syncRelaxedButton();
+relaxedButton.addEventListener("click", () => {
+  setRelaxedMode(oxygenState, !oxygenState.relaxed);
+  syncRelaxedButton();
+});
 context.imageSmoothingEnabled = false;
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
@@ -37,7 +47,11 @@ function frame(timestamp) {
   accumulator += Math.min((timestamp - previousTime) / 1000, MAX_FRAME_TIME);
   previousTime = timestamp;
   while (accumulator >= FIXED_STEP) {
-    updatePlayer(player, input.getMovement(), FIXED_STEP);
+    if (!oxygenState.recovering) {
+      updatePlayer(player, input.getMovement(), FIXED_STEP);
+      updateCheckpoints(checkpointState, player, FIXED_STEP);
+    }
+    updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     updateCamera(camera, player, FIXED_STEP);
     updateWorld(FIXED_STEP, camera);
     elapsed += FIXED_STEP;
@@ -46,13 +60,24 @@ function frame(timestamp) {
 
   context.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
   context.imageSmoothingEnabled = false;
-  drawWorld(context, camera, elapsed, getAmbientDarkness(player.x + player.width / 2));
+  drawWorld(
+    context,
+    camera,
+    elapsed,
+    getAmbientDarkness(player.x + player.width / 2),
+    checkpointState.checkpoint.id,
+  );
   context.save();
   context.translate(-Math.round(camera.x), -Math.round(camera.y));
   drawPlayer(context, player, elapsed);
   context.restore();
-  drawHud(context, player);
+  drawHud(context, player, oxygenState, checkpointState);
   requestAnimationFrame(frame);
+}
+
+function syncRelaxedButton() {
+  relaxedButton.setAttribute("aria-pressed", String(oxygenState.relaxed));
+  relaxedButton.textContent = `Relaxed mode: ${oxygenState.relaxed ? "On" : "Off"}`;
 }
 
 function resizeCanvas() {

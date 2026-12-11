@@ -22,21 +22,22 @@ const SUBMERGED_THRESHOLD = 12;
 const SURFACE_CLEARANCE = 8;
 const SHORELINE_END = 520;
 
-export function createPlayer() {
+export function createPlayer(checkpoint = { x: 150, y: 182, spawnMode: "walk" }) {
   return {
-    x: 150,
-    y: 198,
+    x: checkpoint.x,
+    y: checkpoint.y,
     width: WIDTH,
     height: HEIGHT,
     velocityX: 0,
     velocityY: 0,
-    mode: "walk",
+    mode: checkpoint.spawnMode,
     facing: 1,
     animationTime: 0,
     frame: 0,
     grounded: true,
     swimTime: 0,
     shoreWalking: false,
+    opacity: 1,
   };
 }
 
@@ -104,6 +105,8 @@ export function drawPlayer(ctx, player, time) {
   const sprite = player.mode === "swim"
     ? `playerSwim${frame + 1}`
     : moving ? `playerWalk${frame + 1}` : `playerIdle${frame + 1}`;
+  ctx.save();
+  ctx.globalAlpha = player.opacity ?? 1;
   drawSprite(ctx, sprite, Math.round(player.x), Math.round(player.y), {
     scale: PLAYER_SPRITE_SCALE,
     flipX: player.facing < 0,
@@ -113,6 +116,7 @@ export function drawPlayer(ctx, player, time) {
     ctx.fillRect(Math.round(player.x) - 5, Math.round(player.y) + 10, 2, 2);
     ctx.fillRect(Math.round(player.x) - 9, Math.round(player.y) + 17, 2, 2);
   }
+  ctx.restore();
 }
 
 function clamp(value, min, max) {
@@ -120,12 +124,20 @@ function clamp(value, min, max) {
 }
 
 function resolveTerrainCollision(player) {
-  const footPoints = [player.x + 2, player.x + WIDTH / 2, player.x + WIDTH - 2];
-  const ground = Math.min(...footPoints.map(getGroundHeight));
+  const ground = playerGroundHeight(player.x);
   if (player.y + HEIGHT > ground) {
-    player.y = ground - HEIGHT;
-    player.velocityY = 0;
-    player.grounded = true;
+    const surfaceY = ground - HEIGHT;
+    const verticalDistance = player.y - surfaceY;
+    const horizontalEscape = findNearestHorizontalEscape(player, verticalDistance);
+    if (horizontalEscape === null) {
+      player.y = surfaceY;
+      player.velocityY = 0;
+      player.grounded = true;
+    } else {
+      player.x = horizontalEscape;
+      player.velocityX = 0;
+      player.grounded = player.y + HEIGHT >= playerGroundHeight(player.x) - 1;
+    }
   } else {
     player.grounded = player.y + HEIGHT >= ground - 1;
   }
@@ -140,4 +152,23 @@ function resolveTerrainCollision(player) {
   if (player.x === 0) player.velocityX = Math.max(0, player.velocityX);
   if (player.x === WORLD_WIDTH - WIDTH) player.velocityX = Math.min(0, player.velocityX);
   if (player.y === WORLD_HEIGHT - HEIGHT) player.velocityY = Math.min(0, player.velocityY);
+}
+
+function findNearestHorizontalEscape(player, maxDistance) {
+  for (let distance = 4; distance < maxDistance; distance += 4) {
+    for (const direction of [-1, 1]) {
+      const candidateX = clamp(player.x + distance * direction, 0, WORLD_WIDTH - WIDTH);
+      if (candidateX === player.x) continue;
+      if (player.y + HEIGHT <= playerGroundHeight(candidateX)) return candidateX;
+    }
+  }
+  return null;
+}
+
+function playerGroundHeight(x) {
+  return Math.min(
+    getGroundHeight(x + 2),
+    getGroundHeight(x + WIDTH / 2),
+    getGroundHeight(x + WIDTH - 2),
+  );
 }

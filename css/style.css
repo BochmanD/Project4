@@ -67,6 +67,26 @@ nav a[aria-current="page"] {
   color: #f4c96b;
 }
 
+.relaxed-toggle {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #ffffff50;
+  border-radius: 0.25rem;
+  background: #193b55;
+  color: #f4f4e8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.relaxed-toggle[aria-pressed="true"] {
+  border-color: #f4c96b;
+  color: #f4c96b;
+}
+
+.relaxed-toggle:hover,
+.relaxed-toggle:focus-visible {
+  border-color: #f4c96b;
+}
+
 .classic-link {
   padding-left: clamp(0.5rem, 2vw, 1rem);
   border-left: 1px solid #ffffff35;
@@ -134,7 +154,13 @@ nav a[aria-current="page"] {
   }
 
   nav {
-    gap: 0.9rem;
-    font-size: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  .relaxed-toggle {
+    padding: 0.25rem 0.4rem;
   }
 }
