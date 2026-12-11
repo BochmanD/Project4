@@ -61,9 +61,6 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
   };
 
   closeButton.addEventListener("click", close);
-  overlay.addEventListener("click", (event) => {
-    if (event.target === overlay) close();
-  });
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !overlay.hidden) {
       event.preventDefault();

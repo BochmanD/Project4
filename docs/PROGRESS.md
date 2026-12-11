@@ -117,6 +117,16 @@ space.
 - Files changed: `js/infoCard.js`, `js/input.js`, `js/main.js`, `css/style.css`,
   `data/content.json`, `README.md`, and `docs/PROGRESS.md`.
 
+## Info Spots - Commit 2
+
+- Added 13 terrain-aware reef, kelp, twilight, and beach-turtle spots with
+  animated pixel markers, proximity prompts, keyboard/pointer opening, and
+  persistent discovery and once-per-zone completion notices.
+- Connected discovery totals to the HUD and the info card to the four content
+  arrays: `reefLanguages`, `kelpHobbies`, `twilightMilestones`, and `turtleGuide`.
+- Files changed: `js/infospots.js`, `js/sprites.js`, `js/hud.js`, `js/main.js`,
+  and `docs/PROGRESS.md`.
+
 ## Next Planned Steps
 
 1. Treasure chests: data-driven placement and interaction, using

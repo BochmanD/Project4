@@ -2,6 +2,7 @@
 import { createCamera, updateCamera } from "./camera.js";
 import { createInput } from "./input.js";
 import { createInfoCard } from "./infoCard.js";
+import { createInfoSpots } from "./infospots.js";
 import { drawHud } from "./hud.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createCheckpointState, updateCheckpoints } from "./checkpoints.js";
@@ -28,6 +29,11 @@ const infoCard = createInfoCard({
   onOpen: () => input.setBlocked(true),
   onClose: () => input.setBlocked(false),
 });
+const contentResponse = await fetch(new URL("../data/content.json", import.meta.url));
+if (!contentResponse.ok) {
+  throw new Error(`Could not load portfolio content (${contentResponse.status}).`);
+}
+const infoSpots = createInfoSpots(await contentResponse.json(), infoCard);
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
 const relaxedButton = document.querySelector("#relaxed-mode");
 let previousTime = null;
@@ -51,7 +57,19 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "F3") {
     event.preventDefault();
     showDebug = !showDebug;
+    return;
   }
+  if (!infoCard.isOpen() && ["e", "E", "Enter"].includes(event.key)) {
+    if (infoSpots.openNearby(player)) event.preventDefault();
+  }
+});
+canvas.addEventListener("pointerdown", (event) => {
+  if (infoCard.isOpen()) return;
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const worldX = (event.clientX - bounds.left) * VIEW_WIDTH / bounds.width + camera.x;
+  const worldY = (event.clientY - bounds.top) * VIEW_HEIGHT / bounds.height + camera.y;
+  if (infoSpots.openAt(worldX, worldY)) event.preventDefault();
 });
 
 function frame(timestamp) {
@@ -66,6 +84,7 @@ function frame(timestamp) {
       }
       updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     }
+    infoSpots.update(player, FIXED_STEP);
     updateCamera(camera, player, FIXED_STEP);
     updateWorld(FIXED_STEP, camera);
     elapsed += FIXED_STEP;
@@ -83,9 +102,10 @@ function frame(timestamp) {
   );
   context.save();
   context.translate(-Math.round(camera.x), -Math.round(camera.y));
+  infoSpots.draw(context, player, elapsed);
   drawPlayer(context, player, elapsed);
   context.restore();
-  drawHud(context, player, oxygenState, checkpointState, showDebug);
+  drawHud(context, player, oxygenState, checkpointState, showDebug, infoSpots.getStatus());
   requestAnimationFrame(frame);
 }
 
