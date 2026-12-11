@@ -1,10 +1,6 @@
 // Initializes crisp pixel scaling and advances the game at a fixed 60 Hz.
 import { createCamera, updateCamera } from "./camera.js";
 import { createInput } from "./input.js";
-import { createInfoCard } from "./infoCard.js";
-import { createInfoSpots } from "./infospots.js";
-import { createChests } from "./chests.js";
-import { createBadges } from "./badges.js";
 import { drawHud } from "./hud.js";
 import { createPlayer, drawPlayer, updatePlayer } from "./player.js";
 import { createCheckpointState, updateCheckpoints } from "./checkpoints.js";
@@ -27,22 +23,58 @@ const checkpointState = createCheckpointState();
 const oxygenState = createOxygenState();
 const player = createPlayer(checkpointState.checkpoint);
 const input = createInput();
-const infoCard = createInfoCard({
-  onOpen: () => input.setBlocked(true),
-  onClose: () => input.setBlocked(false),
-});
-const badges = createBadges({
-  onOpen: () => input.setBlocked(true),
-  onClose: () => input.setBlocked(false),
-  canOpen: () => !infoCard.isOpen(),
-});
-const contentResponse = await fetch(new URL("../data/content.json", import.meta.url));
-if (!contentResponse.ok) {
-  throw new Error(`Could not load portfolio content (${contentResponse.status}).`);
+let infoCard = null;
+let badges = null;
+let infoSpots = null;
+let chests = null;
+let content = null;
+
+try {
+  const { createInfoCard } = await import("./infoCard.js");
+  infoCard = createInfoCard({
+    onOpen: () => input.setBlocked(true),
+    onClose: () => input.setBlocked(false),
+  });
+} catch (error) {
+  console.error("Info card initialization failed; info interactions are disabled.", error);
 }
-const content = await contentResponse.json();
-const infoSpots = createInfoSpots(content, infoCard);
-const chests = createChests(content.funFacts, infoCard);
+
+try {
+  const { createBadges } = await import("./badges.js");
+  badges = createBadges({
+    onOpen: () => input.setBlocked(true),
+    onClose: () => input.setBlocked(false),
+    canOpen: () => !infoCard?.isOpen(),
+  });
+} catch (error) {
+  console.error("Badge system initialization failed; badges are disabled.", error);
+}
+
+try {
+  const contentResponse = await fetch(new URL("../data/content.json", import.meta.url));
+  if (!contentResponse.ok) {
+    throw new Error(`Could not load data/content.json (${contentResponse.status}).`);
+  }
+  content = await contentResponse.json();
+} catch (error) {
+  console.error("Could not load or parse data/content.json; info spots and chests are disabled.", error);
+}
+
+if (content && infoCard) {
+  try {
+    const { createInfoSpots } = await import("./infospots.js");
+    infoSpots = createInfoSpots(content, infoCard);
+  } catch (error) {
+    console.error("Info spot initialization failed; info spots are disabled.", error);
+  }
+
+  try {
+    const { createChests } = await import("./chests.js");
+    chests = createChests(content.funFacts, infoCard);
+  } catch (error) {
+    console.error("Chest initialization failed; chests are disabled.", error);
+  }
+}
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
 const relaxedButton = document.querySelector("#relaxed-mode");
 let previousTime = null;
@@ -68,18 +100,18 @@ window.addEventListener("keydown", (event) => {
     showDebug = !showDebug;
     return;
   }
-  if (event.key.toLowerCase() === "b" && !infoCard.isOpen()) return;
-  if (!infoCard.isOpen() && !badges.isPanelOpen() && ["e", "E", "Enter"].includes(event.key)) {
-    if (chests.openNearby(player) || infoSpots.openNearby(player)) event.preventDefault();
+  if (event.key.toLowerCase() === "b" && !infoCard?.isOpen()) return;
+  if (!infoCard?.isOpen() && !badges?.isPanelOpen() && ["e", "E", "Enter"].includes(event.key)) {
+    if (chests?.openNearby(player) || infoSpots?.openNearby(player)) event.preventDefault();
   }
 });
 canvas.addEventListener("pointerdown", (event) => {
-  if (infoCard.isOpen()) return;
+  if (infoCard?.isOpen()) return;
   const bounds = canvas.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const worldX = (event.clientX - bounds.left) * VIEW_WIDTH / bounds.width + camera.x;
   const worldY = (event.clientY - bounds.top) * VIEW_HEIGHT / bounds.height + camera.y;
-  if (chests.openAt(worldX, worldY) || infoSpots.openAt(worldX, worldY)) event.preventDefault();
+  if (chests?.openAt(worldX, worldY) || infoSpots?.openAt(worldX, worldY)) event.preventDefault();
 });
 
 function frame(timestamp) {
@@ -87,16 +119,19 @@ function frame(timestamp) {
   accumulator += Math.min((timestamp - previousTime) / 1000, MAX_FRAME_TIME);
   previousTime = timestamp;
   while (accumulator >= FIXED_STEP) {
-    if (!infoCard.isOpen() && !badges.isPanelOpen()) {
+    if (!infoCard?.isOpen() && !badges?.isPanelOpen()) {
       if (!oxygenState.recovering) {
         updatePlayer(player, input.getMovement(), FIXED_STEP);
         updateCheckpoints(checkpointState, player, FIXED_STEP);
       }
       updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     }
-    infoSpots.update(player, FIXED_STEP);
-    badges.syncProgress(infoSpots.getProgress(), chests.getProgress());
-    badges.update(FIXED_STEP);
+    infoSpots?.update(player, FIXED_STEP);
+    badges?.syncProgress(
+      infoSpots?.getProgress() ?? { discoveredSpotIds: [], completedZoneIds: [] },
+      chests?.getProgress() ?? { openedChestIds: [] },
+    );
+    badges?.update(FIXED_STEP);
     updateCamera(camera, player, FIXED_STEP);
     updateWorld(FIXED_STEP, camera);
     elapsed += FIXED_STEP;
@@ -114,8 +149,8 @@ function frame(timestamp) {
   );
   context.save();
   context.translate(-Math.round(camera.x), -Math.round(camera.y));
-  infoSpots.draw(context, player, elapsed);
-  chests.draw(context, player, elapsed);
+  infoSpots?.draw(context, player, elapsed);
+  chests?.draw(context, player, elapsed);
   drawPlayer(context, player, elapsed);
   context.restore();
   drawHud(
@@ -124,8 +159,8 @@ function frame(timestamp) {
     oxygenState,
     checkpointState,
     showDebug,
-    infoSpots.getStatus(),
-    chests.getStatus(),
+    infoSpots?.getStatus(),
+    chests?.getStatus(),
   );
   requestAnimationFrame(frame);
 }
