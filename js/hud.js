@@ -1,8 +1,8 @@
 // Small canvas HUD for current depth and the zone under the player.
-import { getZoneAt, WATER_SURFACE } from "./world.js";
+import { getGroundHeight, getZoneAt, WATER_SURFACE } from "./world.js";
 import { PALETTE } from "./palette.js";
 
-export function drawHud(ctx, player, oxygen, checkpoints) {
+export function drawHud(ctx, player, oxygen, checkpoints, showDebug = false) {
   const zone = getZoneAt(player.x + player.width / 2, player.y + player.height / 2);
   const depth = Math.max(0, Math.round((player.y + player.height - WATER_SURFACE) / 10));
   ctx.fillStyle = withAlpha(PALETTE.outline, 0.88);
@@ -14,10 +14,24 @@ export function drawHud(ctx, player, oxygen, checkpoints) {
   ctx.fillText(`Depth: ${depth} m`, 11, 20);
   ctx.fillText(`Max: ${checkpoints.maxDepth} m`, 11, 29);
 
+  if (showDebug) drawDebug(ctx, player);
   if (player.mode === "swim") drawOxygen(ctx, oxygen);
   const message = oxygen.notice || checkpoints.notification;
   const messageTime = oxygen.notice ? oxygen.noticeTime : checkpoints.notificationTime;
   if (message && messageTime > 0) drawNotice(ctx, message);
+}
+
+function drawDebug(ctx, player) {
+  const x = player.x + player.width / 2;
+  ctx.fillStyle = withAlpha(PALETTE.outline, 0.88);
+  ctx.fillRect(6, 43, 176, 14);
+  ctx.fillStyle = PALETTE.cloud;
+  ctx.font = "7px monospace";
+  ctx.fillText(
+    `x:${Math.round(player.x)} y:${Math.round(player.y)} g:${getGroundHeight(x)} ${player.mode}`,
+    11,
+    47,
+  );
 }
 
 function drawOxygen(ctx, oxygen) {

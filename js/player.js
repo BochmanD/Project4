@@ -17,6 +17,7 @@ const WALK_DRAG = 0.92;
 const SWIM_DRAG = 0.94;
 const MAX_WALK_SPEED = 82;
 const MAX_SWIM_SPEED = 76;
+const MAX_STEP_UP = 3;
 const GRAVITY = 520;
 const SUBMERGED_THRESHOLD = 12;
 const SURFACE_CLEARANCE = 8;
@@ -126,17 +127,24 @@ function clamp(value, min, max) {
 function resolveTerrainCollision(player) {
   const ground = playerGroundHeight(player.x);
   if (player.y + HEIGHT > ground) {
-    const surfaceY = ground - HEIGHT;
-    const verticalDistance = player.y - surfaceY;
-    const horizontalEscape = findNearestHorizontalEscape(player, verticalDistance);
-    if (horizontalEscape === null) {
-      player.y = surfaceY;
+    const stepHeight = player.y + HEIGHT - ground;
+    if (player.grounded && stepHeight <= MAX_STEP_UP) {
+      player.y = ground - HEIGHT;
       player.velocityY = 0;
       player.grounded = true;
     } else {
-      player.x = horizontalEscape;
-      player.velocityX = 0;
-      player.grounded = player.y + HEIGHT >= playerGroundHeight(player.x) - 1;
+      const surfaceY = ground - HEIGHT;
+      const verticalDistance = player.y - surfaceY;
+      const horizontalEscape = findNearestHorizontalEscape(player, verticalDistance);
+      if (horizontalEscape === null) {
+        player.y = surfaceY;
+        player.velocityY = 0;
+        player.grounded = true;
+      } else {
+        player.x = horizontalEscape;
+        player.velocityX = 0;
+        player.grounded = player.y + HEIGHT >= playerGroundHeight(player.x) - 1;
+      }
     }
   } else {
     player.grounded = player.y + HEIGHT >= ground - 1;
@@ -166,9 +174,5 @@ function findNearestHorizontalEscape(player, maxDistance) {
 }
 
 function playerGroundHeight(x) {
-  return Math.min(
-    getGroundHeight(x + 2),
-    getGroundHeight(x + WIDTH / 2),
-    getGroundHeight(x + WIDTH - 2),
-  );
+  return getGroundHeight(x + WIDTH / 2);
 }
