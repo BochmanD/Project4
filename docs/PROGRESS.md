@@ -151,6 +151,16 @@ space.
 - LocalStorage key: `ocean-explorer-earned-badges`; earned state is also derived
   from `ocean-explorer-discovered-spots` and `ocean-explorer-opened-chests`.
 
+## Startup Crash Fix
+
+- Root cause: `chestRareOpen` used the unmapped sprite pixel `0`. Sprite maps
+  rasterize during module import, so the thrown error stopped startup before the
+  first animation frame.
+- Fix: use the existing outline palette pixel and load optional content systems
+  behind guarded dynamic initialization. Content/optional-system failures now
+  log a clear error while the core game continues rendering.
+- Files changed: `js/sprites.js`, `js/main.js`, and `docs/PROGRESS.md`.
+
 ## Next Planned Steps
 
 1. Sunken ships: one procedural/data entry per project, placed in the seabed
