@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #102c46;
+  color: #f4f4e8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 280px;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+  color: #f4c96b;
+}
+
+.site-header,
+.site-footer {
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  background: #102c46;
+}
+
+.site-header {
+  min-height: 3.5rem;
+  border-bottom: 1px solid #ffffff20;
+}
+
+.wordmark {
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 1.75rem);
+  font-size: 0.85rem;
+}
+
+nav a[aria-current="page"] {
+  color: #f4c96b;
+}
+
+.classic-link {
+  padding-left: clamp(0.5rem, 2vw, 1rem);
+  border-left: 1px solid #ffffff35;
+}
+
+.game-shell {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  place-items: center;
+  padding: 0.5rem;
+  background: #071d31;
+}
+
+#game {
+  display: block;
+  width: min(100%, calc((100vh - 7rem) * 16 / 9));
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.site-footer {
+  min-height: 2.75rem;
+  border-top: 1px solid #ffffff20;
+  color: #c3d2db;
+  font-size: 0.75rem;
+}
+
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.placeholder-page {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.placeholder-page h1 {
+  margin-bottom: 0.5rem;
+}
+
+.placeholder-page p {
+  max-width: 38rem;
+  color: #c3d2db;
+}
+
+@media (max-width: 480px) {
+  .wordmark {
+    display: none;
+  }
+
+  .site-header {
+    justify-content: center;
+    padding-inline: 0.75rem;
+  }
+
+  nav {
+    gap: 0.9rem;
+    font-size: 0.8rem;
+  }
+}
