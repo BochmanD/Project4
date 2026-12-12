@@ -125,6 +125,17 @@ const spriteMaps = {
     "OOSSSSSSSSSSSSSOO....", "SSSSSSSSSSSSSSSSSSOO.", "OOOOOOOOOOOOOOOOOOOO",
     "..TTTTTTTTTTTTTTTT..", "...TTTTTTTTTTTTTT...", "....TTTTTTTTTTTT....",
   ],
+  trenchRock: [
+    ".....OOOOOO.......", "...OOUUUUOOO......", ".OOUUUUUUUUUOO....",
+    "OUUUUUUUUUUUUUOO..", "OOUUUUUUUUUUUUOO...", ".OOOOOOOOOOOOO.....",
+  ],
+  trenchTubeWorm: [
+    "....OO....", "...OCCO...", "..OCccCO..", "...OCCO...",
+    "....OO....", "....OO....", "...OOOO...", "..OTTTTO..",
+  ],
+  trenchPlankton: [
+    "..V.", ".VVV", "..V.",
+  ],
   chestCommonClosed: [
     "...OOOOOOOO...",
     "..OTTTTTTTTO..",
@@ -233,6 +244,7 @@ const paletteKeys = {
   N: "snorkel", L: "leaf", l: "leafLight", D: "leafDark", T: "sandShadow",
   t: "sand", a: "sandLight", C: "coral", c: "coralLight", P: "coralPink",
   X: "coralYellow", Q: "cloud", E: "sandBright", K: "kelp", k: "kelpLight",
+  V: "planktonGlow",
   A: "sandLight",   U: "earth",
 };
 

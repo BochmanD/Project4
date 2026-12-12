@@ -188,3 +188,16 @@ space.
 - Files changed: `js/puzzles/blockPuzzle.js`, `js/puzzles/gearPuzzle.js`,
   `js/puzzles/puzzleHost.js`, `js/main.js`, `js/badges.js`, `README.md`, and
   `docs/PROGRESS.md`.
+
+## Deep Trench Zone
+
+- Shaped a continuous seabed trough after Ship 3 and a gradual island approach,
+  keeping all terrain height calculations in `getGroundHeight(x)`. The island
+  approach switches to walking at a shallow, collision-safe shoreline depth;
+  existing player and recovery bounds keep the player within the world edge.
+- Added the Deep Trench zone palette gradient, pre-rendered rock, tube-worm, and
+  softly twinkling plankton art, plus a trench checkpoint and nearby bubble vent.
+- The existing HUD reads zone labels from `getZoneAt()`, so it displays
+  "Deep Trench" from the zone data without a separate HUD label list.
+- Files changed: `js/world.js`, `js/palette.js`, `js/sprites.js`, and
+  `docs/PROGRESS.md`.

@@ -9,6 +9,19 @@ export const WATER_SURFACE = WATER_LEVEL;
 export const BEACH_GROUND = 214;
 const SHORE_SLOPE_START = 340;
 const SHORE_SLOPE_END = 520;
+const TRENCH_START = 2600;
+const TRENCH_BASIN_X = 2700;
+const TRENCH_END = 2800;
+const ISLAND_APPROACH_START = 2800;
+const ISLAND_SHORE_THRESHOLD = WATER_LEVEL + 32;
+const TRENCH_FEATURES = [
+  { x: 2650, sprite: "trenchRock", offset: 12, scale: 2 },
+  { x: 2720, sprite: "trenchTubeWorm", offset: 18, scale: 2 },
+  { x: 2790, sprite: "trenchTubeWorm", offset: 18, scale: 1 },
+];
+const TRENCH_PLANKTON = [
+  [2640, 430], [2678, 385], [2710, 455], [2744, 365], [2772, 420], [2790, 340],
+];
 
 export const zones = [
   { name: "Beach", bounds: { x: 0, y: 0, width: 430, height: 720 }, backgroundColor: P.sky, ambientDarkness: 0 },
@@ -16,8 +29,8 @@ export const zones = [
   { name: "Kelp Forest", bounds: { x: 930, y: 180, width: 720, height: 540 }, backgroundColor: P.kelp, ambientDarkness: 0.13 },
   { name: "Twilight Zone", bounds: { x: 1580, y: 180, width: 650, height: 540 }, backgroundColor: P.oceanDark, ambientDarkness: 0.3 },
   { name: "Seabed Corridor", bounds: { x: 2150, y: 180, width: 540, height: 540 }, backgroundColor: P.deepBlue, ambientDarkness: 0.38 },
-  { name: "Deep Trench", bounds: { x: 2550, y: 180, width: 320, height: 540 }, backgroundColor: P.deepBlue, ambientDarkness: 0.45 },
-  { name: "Island", bounds: { x: 2800, y: 0, width: 400, height: 720 }, backgroundColor: P.ocean, ambientDarkness: 0.06 },
+  { name: "Deep Trench", bounds: { x: TRENCH_START, y: 180, width: TRENCH_END - TRENCH_START, height: 540 }, backgroundColor: P.trenchBlue, ambientDarkness: 0.43 },
+  { name: "Island", bounds: { x: ISLAND_APPROACH_START, y: 0, width: WORLD_WIDTH - ISLAND_APPROACH_START, height: 720 }, backgroundColor: P.ocean, ambientDarkness: 0.06 },
 ];
 
 const waterStops = zones.map(({ bounds, backgroundColor }) => [
@@ -63,8 +76,12 @@ export function getGroundHeight(x) {
   if (x < 1550) return Math.round(interpolate(x, 720, 1550, 590, 610));
   if (x < 2250) return Math.round(interpolate(x, 1550, 2250, 610, 625));
   if (x < 2530) return Math.round(interpolate(x, 2250, 2530, 625, 640));
-  if (x < 2920) return Math.round(interpolate(x, 2530, 2920, 640, 220));
-  return Math.round(interpolate(x, 2920, WORLD_WIDTH, 220, 170));
+  if (x < TRENCH_START) return Math.round(interpolate(x, 2530, TRENCH_START, 640, 532));
+  if (x < TRENCH_BASIN_X) return Math.round(interpolate(x, TRENCH_START, TRENCH_BASIN_X, 532, 560));
+  if (x < TRENCH_END) return Math.round(interpolate(x, TRENCH_BASIN_X, TRENCH_END, 560, 450));
+  if (x < 2920) return Math.round(interpolate(x, TRENCH_END, 2920, 450, 320));
+  if (x < 3000) return Math.round(interpolate(x, 2920, 3000, 320, 220));
+  return Math.round(interpolate(x, 3000, WORLD_WIDTH, 220, 170));
 }
 
 export function seabedAt(x) {
@@ -76,6 +93,7 @@ export const checkpoints = [
   { id: "reef", name: "Reef", x: 650, y: 350, spawnMode: "swim" },
   { id: "kelp", name: "Kelp Forest", x: 1280, y: 380, spawnMode: "swim" },
   { id: "seabed", name: "Seabed Corridor", x: 2340, y: 450, spawnMode: "swim" },
+  { id: "trench", name: "Deep Trench", x: 2670, y: getGroundHeight(2670) - 190, spawnMode: "swim" },
   { id: "island", name: "Island Approach", x: 2735, y: 335, spawnMode: "swim" },
 ].map((point) => ({ ...point, radius: 24 }));
 
@@ -84,11 +102,13 @@ export const bubbleVents = [
   { id: "reef-east-vent", x: 910, y: getGroundHeight(910) - 18, radius: 34 },
   { id: "twilight-vent", x: 1780, y: getGroundHeight(1780) - 18, radius: 34 },
   { id: "seabed-vent", x: 2390, y: getGroundHeight(2390) - 18, radius: 34 },
+  { id: "trench-vent", x: 2750, y: getGroundHeight(2750) - 22, radius: 36 },
 ];
 
 export function isInWater(x) {
-  return x >= SHORE_SLOPE_START && x < WORLD_WIDTH
-    && getGroundHeight(x) > WATER_LEVEL;
+  if (x < SHORE_SLOPE_START || x >= WORLD_WIDTH) return false;
+  const shoreThreshold = x >= ISLAND_APPROACH_START ? ISLAND_SHORE_THRESHOLD : WATER_LEVEL;
+  return getGroundHeight(x) > shoreThreshold;
 }
 
 export function updateWorld(deltaTime, camera) {
@@ -179,6 +199,13 @@ function drawWorldBase(ctx) {
   depth.addColorStop(1, withAlpha(P.outline, 0.56));
   ctx.fillStyle = depth;
   ctx.fillRect(SHORE_SLOPE_START, WATER_SURFACE, WORLD_WIDTH - SHORE_SLOPE_START, WORLD_HEIGHT - WATER_SURFACE);
+
+  const trenchDepth = ctx.createLinearGradient(0, WATER_SURFACE, 0, WORLD_HEIGHT);
+  trenchDepth.addColorStop(0, withAlpha(P.trenchBlue, 0.12));
+  trenchDepth.addColorStop(0.48, withAlpha(P.trenchBlue, 0.18));
+  trenchDepth.addColorStop(1, withAlpha(P.trenchDeepBlue, 0.34));
+  ctx.fillStyle = trenchDepth;
+  ctx.fillRect(TRENCH_START, WATER_SURFACE, TRENCH_END - TRENCH_START, WORLD_HEIGHT - WATER_SURFACE);
 }
 
 function drawBeachAndIsland(ctx, time, cameraX) {
@@ -371,6 +398,22 @@ function drawSeabed(ctx, cameraX, cameraY) {
 
   drawSprite(ctx, "rock", 2480, seabedAt(2480) - 28, { scale: 3 });
   drawSprite(ctx, "rock", 2630, seabedAt(2630) - 24, { scale: 2 });
+  drawTrenchDetails(ctx, cameraX, cameraY, ambientTime);
+}
+
+function drawTrenchDetails(ctx, cameraX, cameraY, time) {
+  TRENCH_FEATURES.forEach(({ x, sprite, offset, scale }) => {
+    const y = getGroundHeight(x) - offset;
+    if (isVisible(x, y, cameraX, cameraY, 28, 24)) drawSprite(ctx, sprite, x, y, { scale });
+  });
+
+  TRENCH_PLANKTON.forEach(([x, y], index) => {
+    if (!isVisible(x, y, cameraX, cameraY, 8, 8)) return;
+    ctx.save();
+    ctx.globalAlpha = 0.42 + (Math.sin(time * 1.7 + index * 1.9) + 1) * 0.16;
+    drawSprite(ctx, "trenchPlankton", x, y);
+    ctx.restore();
+  });
 }
 
 function drawBubbleVents(ctx) {
