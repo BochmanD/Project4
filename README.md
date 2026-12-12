@@ -34,8 +34,8 @@ ES modules require a local web server; opening the file directly may not work.
 The site can also be deployed directly to GitHub Pages from this repository.
 All page and module references use relative paths.
 
-Edit `data/content.json` to add portfolio text. Replace the placeholder GitHub
-URL on `projects.html` with the repository URL when that page is completed.
+Edit `data/content.json` to add portfolio text. The Projects page footer still
+has a placeholder GitHub URL.
 
 ## `data/content.json` schema
 
@@ -59,6 +59,9 @@ URL on `projects.html` with the repository URL when that page is completed.
   `githubRepoUrl` (the HTTPS repository URL opened by the anglerfish card).
 - The About page reuses `reefLanguages`, `kelpHobbies`, and
   `twilightMilestones` for language levels, hobbies, and the milestone timeline.
+- The Projects page renders each `projects` entry as a card; screenshot paths
+  and alt text stay in this array. Images load lazily, and selecting a thumbnail
+  opens its accessible lightbox.
 
 Replace the `TODO:` values with your own text while keeping the keys and array
 structure. The info cards read the listed arrays in order; the trench card reads

@@ -3,10 +3,10 @@
 ## Concept
 
 This is a static pixel-art side-scrolling ocean portfolio game for GitHub Pages.
-The player is a cool beach/swimming character who moves from the beach through
-reef, kelp forest, twilight, seabed, and island areas. The final portfolio
-features will be added later: no info spots, treasure chests, sunken ships, or
-island chess NPC are implemented yet.
+The player is a beach/swimming character who moves through the reef, kelp
+forest, twilight, seabed, trench, and island areas. Info spots, treasure,
+project ships, and classic portfolio pages are implemented; island chess
+remains future work.
 
 ## Current Structure
 
@@ -20,6 +20,7 @@ island chess NPC are implemented yet.
 - `js/player.js` - walk/swim physics, mode switching, terrain/world-edge
   collisions, and character draw selection.
 - `js/camera.js` - smooth, rounded, clamped camera tracking.
+- `js/classicProjects.js` - data-driven project cards and screenshot lightbox.
 - `js/input.js` - keyboard input with a touch hook left for later.
 - `js/hud.js` - canvas depth, max depth, zone, oxygen, warning, and popup UI.
 - `js/oxygen.js` - oxygen constants, drain/refill, vents, low oxygen, and
@@ -29,8 +30,8 @@ island chess NPC are implemented yet.
 - `js/sprites.js` - offscreen sprite maps and pre-rendered/animated character/art
   helpers.
 - `data/content.json` - placeholder personal portfolio content.
-- `about.html` and `classic.html` - data-driven classic portfolio pages;
-  `projects.html` remains a placeholder.
+- `about.html`, `classic.html`, and `projects.html` - data-driven classic
+  portfolio pages.
 - `assets/` - reserved for future image assets; currently only `.gitkeep`.
 - `README.md` - controls, mechanics, and local/Pages run instructions.
 
@@ -84,10 +85,8 @@ space.
 
 ## Known Issues / Unfinished
 
-- No active gameplay items are present for info spots, chests, sunken ships,
-  or chess.
-- Personal text remains TODO placeholders, and `projects.html` remains a
-  placeholder page.
+- Island chess NPC and match flow remain unimplemented.
+- Personal text remains TODO placeholders.
 - No automated test suite or browser E2E setup exists; validate in Live Server
   and at GitHub Pages dimensions.
 
@@ -162,13 +161,10 @@ space.
   log a clear error while the core game continues rendering.
 - Files changed: `js/sprites.js`, `js/main.js`, and `docs/PROGRESS.md`.
 
-## Next Planned Steps
+## Next Planned Step
 
-1. Sunken ships: one procedural/data entry per project, placed in the seabed
-   corridor and linked to project content.
-2. Island chess: NPC, board, turn flow, and match state while keeping it
+1. Island chess: NPC, board, turn flow, and match state while keeping it
    separate from the traversal modules.
-3. Finish the Projects page and connect it to `data/content.json`.
 
 
 ## Project Ships and Project Panel - Commit 1
@@ -227,3 +223,16 @@ space.
 - Files changed: `classic.html`, `about.html`, `index.html`, `css/style.css`,
   `js/classicPages.js`, `data/content.json`, `assets/profile.png`, `README.md`,
   and `docs/PROGRESS.md`.
+
+## Classic Projects Page
+
+- Replaced the Projects placeholder with one responsive card per existing
+  `projects` entry, including descriptions, tag chips, link buttons, and a
+  responsive screenshot gallery.
+- Screenshots lazy-load with alt text and an alt-text fallback on failure. The
+  keyboard-accessible lightbox closes with Escape or its Close button and
+  restores focus to the selected thumbnail.
+- Added the game-version link, content-load fallback, and README guidance;
+  preserved the Projects page nav and footer markup.
+- Files changed: `projects.html`, `js/classicProjects.js`, `css/style.css`,
+  `README.md`, and `docs/PROGRESS.md`.
