@@ -46,7 +46,8 @@ export function createShips(projects, projectPanel, puzzleHost, badges) {
       badges?.awardBadge("ship-1");
       projectPanel.open(project);
     } else if (puzzleHost) {
-      puzzleHost.open(ship.id, project, () => projectPanel.open(project));
+      puzzleHost.open(ship.id, project, () => projectPanel.open(project))
+        .catch((error) => console.error(`Could not open ${ship.id} puzzle.`, error));
     } else {
       projectPanel.open(project);
     }

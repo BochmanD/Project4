@@ -74,6 +74,17 @@ if (content && infoCard) {
     console.error("Project panel initialization failed; project interactions are disabled.", error);
   }
   try {
+    const { createPuzzleHost } = await import("./puzzles/puzzleHost.js");
+    puzzleHost = createPuzzleHost({
+      onOpen: () => input.setBlocked(true),
+      onClose: () => input.setBlocked(false),
+      awardBadge: (id) => badges?.awardBadge(id),
+      isRelaxed: () => oxygenState.relaxed,
+    });
+  } catch (error) {
+    console.error("Puzzle host initialization failed; project puzzles are disabled.", error);
+  }
+  try {
     const { createInfoSpots } = await import("./infospots.js");
     infoSpots = createInfoSpots(content, infoCard);
   } catch (error) {
@@ -89,7 +100,7 @@ if (content && infoCard) {
   if (projectPanel) {
     try {
       const { createShips } = await import("./ships.js");
-      ships = createShips(content.projects || [], projectPanel, null, badges);
+      ships = createShips(content.projects || [], projectPanel, puzzleHost, badges);
     } catch (error) {
       console.error("Ship initialization failed; project ship interactions are disabled.", error);
     }

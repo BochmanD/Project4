@@ -18,9 +18,12 @@ modules.
   and maximum depth are saved in your browser's local storage.
 - Use **Relaxed mode** in the top navigation to disable oxygen drain. Your
   preference is saved locally, so it remains selected on your next visit.
-- Press **E / Enter** near an info spot or chest, or click/tap its marker.
+- Press **E / Enter** near an info spot, chest, or project ship, or click/tap
+  its marker. Ship 2 has a sliding-block puzzle and Ship 3 has a rotating-gear
+  puzzle; both can be reset or skipped without penalty. Relaxed mode shows hints.
   Open the badge panel with **B** or its HUD button; **Esc** closes panels.
-- Info cards and the badge panel pause movement and oxygen; badge toasts do not.
+- Info cards, project panels, puzzles, and the badge panel pause movement and
+  oxygen; badge toasts do not.
 
 ## Run locally
 

@@ -177,3 +177,14 @@ space.
 - Added three project content entries and six pixel placeholder screenshots; README lists replacement filenames.
 - Added root agent guidance for reading handoff docs and following project conventions.
 - Files changed: `AGENTS.md`, `data/content.json`, `assets/projects/`, `js/ships.js`, `js/projectPanel.js`, `js/sprites.js`, `js/hud.js`, `js/main.js`, `css/style.css`, `README.md`, and `docs/PROGRESS.md`.
+
+## Add Ship 2 and Ship 3 Puzzles - Commit 2
+
+- Added a resettable 3x3 sliding-block puzzle for Ship 2 and a resettable
+  rotating-gear chain puzzle for Ship 3. Both puzzles have keyboard and
+  pointer controls, Escape close, visible skip, and a Relaxed-mode hint.
+- Solving awards the corresponding ship badge before opening the project panel;
+  skipping or closing does not award a badge.
+- Files changed: `js/puzzles/blockPuzzle.js`, `js/puzzles/gearPuzzle.js`,
+  `js/puzzles/puzzleHost.js`, `js/main.js`, `js/badges.js`, `README.md`, and
+  `docs/PROGRESS.md`.
