@@ -35,14 +35,21 @@ The site can also be deployed directly to GitHub Pages from this repository.
 All page and module references use relative paths.
 
 Edit `data/content.json` to add portfolio text. Replace the placeholder GitHub
-URL in the page footers with the repository URL.
+URL on `projects.html` with the repository URL when that page is completed.
 
 ## `data/content.json` schema
 
-- `name`, `title`, and `about`: short strings for the portfolio identity and bio.
+- `name` and `title`: short strings for the portfolio identity and role.
+- `profile`: `photoSrc`, `photoAlt`, and `summary` for the classic Home page.
+- `about`: `background`, `qualifications`, and `activities` for the About page.
+- `contactEmailParts`: three strings in order—username, domain, and suffix.
+  The email link joins them into a `mailto:` URL only after the visitor clicks;
+  do not add a plain email address.
 - `interests`: an array of interest strings.
 - `projects`: an array of objects with `id`, `title`, `shortDescription`, `description`, `tags`, `links`, and `screenshots` (`src` and `alt`).
 - `reefLanguages`: four objects with `name`, `level`, and `blurb`.
+  Recognized levels fill one to five segments; the exact level text is always
+  shown beside the bar.
 - `kelpHobbies`: four objects with `name` and `blurb`.
 - `twilightMilestones`: four objects with `year`, `title`, and `blurb`.
 - `turtleGuide`: one object in an array with `title` and `blurb`.
@@ -50,6 +57,8 @@ URL in the page footers with the repository URL.
   `legendary`), and `text`; each chest references one fact by its id.
 - `trench`: an object with `anglerfishIntro` (the short card text) and
   `githubRepoUrl` (the HTTPS repository URL opened by the anglerfish card).
+- The About page reuses `reefLanguages`, `kelpHobbies`, and
+  `twilightMilestones` for language levels, hobbies, and the milestone timeline.
 
 Replace the `TODO:` values with your own text while keeping the keys and array
 structure. The info cards read the listed arrays in order; the trench card reads

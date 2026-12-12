@@ -1,4 +1,10 @@
 :root {
+  --classic-background: #102c46;
+  --classic-panel: #193b55;
+  --classic-accent: #f4c96b;
+  --classic-text: #f4f4e8;
+  --classic-muted: #c3d2db;
+  --classic-border: #f4c96b70;
   color-scheme: dark;
   font-family: system-ui, sans-serif;
   background: #102c46;
@@ -373,6 +379,305 @@ nav a[aria-current="page"] {
 .placeholder-page p {
   max-width: 38rem;
   color: #c3d2db;
+}
+
+.classic-body {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.classic-main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.classic-home {
+  display: grid;
+  align-items: center;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 5.5rem);
+  width: calc(100% - 2rem);
+  max-width: 66rem;
+  margin: auto;
+  padding: clamp(2.5rem, 8vw, 6rem) 0;
+}
+
+.profile-frame {
+  padding: 0.55rem;
+  border: 5px solid var(--classic-accent);
+  outline: 3px solid var(--classic-background);
+  background: var(--classic-panel);
+  box-shadow: 0 0 0 2px var(--classic-accent), 8px 8px 0 #071d31;
+}
+
+.profile-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  image-rendering: pixelated;
+  background: var(--classic-background);
+}
+
+.portfolio-eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--classic-muted);
+  font: 0.72rem "Courier New", monospace;
+  letter-spacing: 0.12em;
+}
+
+.home-title {
+  margin: 0;
+  color: var(--classic-accent);
+  font-size: clamp(2.3rem, 7vw, 4.7rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.home-role {
+  margin: 0.8rem 0 0;
+  color: var(--classic-text);
+  font: 1rem "Courier New", monospace;
+}
+
+.home-summary {
+  max-width: 38rem;
+  margin: 1.25rem 0 0;
+  color: var(--classic-muted);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.7rem;
+}
+
+.portfolio-button {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid var(--classic-accent);
+  font: 0.82rem "Courier New", monospace;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.portfolio-button-primary {
+  background: var(--classic-accent);
+  color: var(--classic-background);
+}
+
+.portfolio-button-secondary {
+  background: var(--classic-panel);
+  color: var(--classic-text);
+}
+
+.portfolio-button:hover,
+.portfolio-button:focus-visible {
+  outline: 3px solid var(--classic-text);
+  outline-offset: 3px;
+  background: var(--classic-text);
+  color: var(--classic-background);
+}
+
+.about-content {
+  width: calc(100% - 2rem);
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.about-heading {
+  max-width: 48rem;
+  margin-bottom: 1.6rem;
+}
+
+.about-heading h1 {
+  margin: 0;
+  color: var(--classic-accent);
+  font-size: clamp(2rem, 5vw, 3.3rem);
+}
+
+.about-intro {
+  margin: 0.9rem 0 0;
+  color: var(--classic-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.portfolio-card {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.45rem);
+  border: 2px solid var(--classic-border);
+  outline: 2px solid #071d31;
+  background: var(--classic-panel);
+  color: var(--classic-text);
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  color: var(--classic-accent);
+  font: 700 1.15rem "Courier New", monospace;
+}
+
+.detail-list,
+.hobby-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--classic-muted);
+  line-height: 1.6;
+}
+
+.language-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.language-entry h3,
+.hobby-entry h3,
+.milestone-copy h3 {
+  margin: 0;
+  color: var(--classic-text);
+  font-size: 0.95rem;
+}
+
+.language-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.language-level,
+.milestone-year {
+  color: var(--classic-accent);
+  font: 0.8rem "Courier New", monospace;
+}
+
+.language-meter {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-width: 15rem;
+  margin-top: 0.45rem;
+}
+
+.language-meter span {
+  height: 0.55rem;
+  border: 1px solid #c3d2db80;
+  background: var(--classic-background);
+}
+
+.language-meter span.is-filled {
+  border-color: var(--classic-accent);
+  background: var(--classic-accent);
+}
+
+.language-blurb,
+.hobby-entry p,
+.milestone-copy p,
+.contact-card > p {
+  margin: 0.4rem 0 0;
+  color: var(--classic-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.hobby-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.hobby-entry {
+  padding: 0.65rem 0.75rem;
+  border-left: 3px solid var(--classic-accent);
+  background: var(--classic-background);
+}
+
+.timeline-card,
+.contact-card {
+  margin-top: 1rem;
+}
+
+.milestone-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestone-entry {
+  display: grid;
+  grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr);
+  gap: 0.85rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--classic-accent);
+}
+
+.milestone-copy { min-width: 0; }
+
+.contact-card .portfolio-button {
+  margin-top: 0.8rem;
+}
+
+.contact-status {
+  overflow-wrap: anywhere;
+}
+
+.content-loading,
+.content-error {
+  width: calc(100% - 2rem);
+  max-width: 45rem;
+  margin: auto;
+  color: var(--classic-muted);
+  line-height: 1.6;
+}
+
+.content-error {
+  align-self: center;
+  border-color: #f4c96b;
+}
+
+@media (max-width: 680px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .profile-frame { width: min(12rem, 58vw); }
+  .home-actions { justify-content: center; }
+  .home-summary { margin-inline: auto; }
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 380px) {
+  .home-actions { display: grid; }
+  .milestone-entry { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 }
 
 @media (max-width: 480px) {

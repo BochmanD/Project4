@@ -1,7 +1,17 @@
 {
   "name": "TODO: name",
   "title": "TODO: title",
-  "about": "TODO: about text",
+  "profile": {
+    "photoSrc": "assets/profile.png",
+    "photoAlt": "TODO: Describe the profile photo.",
+    "summary": "TODO: Write a short summary about yourself."
+  },
+  "about": {
+    "background": "TODO: Write a short background introduction.",
+    "qualifications": ["TODO: Add a qualification or course."],
+    "activities": ["TODO: Add an activity or community involvement."]
+  },
+  "contactEmailParts": ["TODO: email username", "TODO: email domain", "TODO: email suffix"],
   "interests": ["TODO: interest"],
   "projects": [
     { "id": "project-1", "title": "Project 1", "shortDescription": "TODO: short project summary", "description": "TODO: project description", "tags": ["TODO: tag"], "links": [{"label":"TODO: link label","url":"TODO: https://example.com"}], "screenshots": [{"src":"../assets/projects/project-1-main.png","alt":"TODO: Project 1 screenshot"},{"src":"../assets/projects/project-1-detail.png","alt":"TODO: Project 1 detail screenshot"}] },

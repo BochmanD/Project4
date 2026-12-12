@@ -29,7 +29,8 @@ island chess NPC are implemented yet.
 - `js/sprites.js` - offscreen sprite maps and pre-rendered/animated character/art
   helpers.
 - `data/content.json` - placeholder personal portfolio content.
-- `about.html`, `projects.html`, `classic.html` - placeholder pages.
+- `about.html` and `classic.html` - data-driven classic portfolio pages;
+  `projects.html` remains a placeholder.
 - `assets/` - reserved for future image assets; currently only `.gitkeep`.
 - `README.md` - controls, mechanics, and local/Pages run instructions.
 
@@ -85,8 +86,8 @@ space.
 
 - No active gameplay items are present for info spots, chests, sunken ships,
   or chess.
-- The personal text and GitHub footer URL remain TODO/placeholder values.
-- About, Projects, and Classic view are placeholders.
+- Personal text remains TODO placeholders, and `projects.html` remains a
+  placeholder page.
 - No automated test suite or browser E2E setup exists; validate in Live Server
   and at GitHub Pages dimensions.
 
@@ -167,8 +168,7 @@ space.
    corridor and linked to project content.
 2. Island chess: NPC, board, turn flow, and match state while keeping it
    separate from the traversal modules.
-3. Classic view: replace `classic.html` with the traditional portfolio layout;
-  finish About/Projects and connect `data/content.json`.
+3. Finish the Projects page and connect it to `data/content.json`.
 
 
 ## Project Ships and Project Panel - Commit 1
@@ -213,4 +213,17 @@ space.
 - Documented the new `trench` content object in README.
 - Files changed: `data/content.json`, `js/trenchLure.js`, `js/infoCard.js`,
   `js/sprites.js`, `js/main.js`, `js/badges.js`, `css/style.css`, `README.md`,
+  and `docs/PROGRESS.md`.
+
+## Classic Home and About Pages
+
+- Replaced the Classic view placeholder with a responsive Home page containing
+  a pixel-framed profile image, shared profile text, and game/projects links.
+- Filled About with background, qualifications, activities, shared language
+  levels, hobbies, milestones, and click-assembled obfuscated email contact.
+- Added guarded content loading with a visible fallback, documented the new
+  content fields, and corrected repository links on the Home/About and game
+  footers without changing their layout.
+- Files changed: `classic.html`, `about.html`, `index.html`, `css/style.css`,
+  `js/classicPages.js`, `data/content.json`, `assets/profile.png`, `README.md`,
   and `docs/PROGRESS.md`.

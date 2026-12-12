@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Classic View | Ocean Explorer</title>
+    <meta name="theme-color" content="#102c46">
+    <title>Home | Ocean Explorer</title>
     <link rel="stylesheet" href="css/style.css">
   </head>
-  <body>
+  <body class="classic-body">
     <header class="site-header">
       <a class="wordmark" href="index.html">Ocean Explorer</a>
       <nav aria-label="Main navigation">
@@ -14,9 +15,13 @@
         <a href="projects.html">Projects</a><a aria-current="page" class="classic-link" href="classic.html">Classic view</a>
       </nav>
     </header>
-    <main class="game-shell placeholder-page">
-      <div><h1>Classic view</h1><p>TODO: A traditional portfolio layout will be added here.</p><a href="index.html">Return to the game</a></div>
+    <main class="classic-main classic-home" data-classic-page="home" aria-live="polite">
+      <p class="content-loading">Loading portfolio…</p>
     </main>
-    <footer class="site-footer"><span>Made for SITE 1101</span><a class="github-link" href="https://github.com/USERNAME/REPOSITORY">GitHub</a></footer>
+    <footer class="site-footer">
+      <span>Made for SITE 1101</span>
+      <a class="github-link" href="https://github.com/BochmanD/Project4" target="_blank" rel="noopener noreferrer" aria-label="Open the GitHub repository in a new tab">GitHub</a>
+    </footer>
+    <script type="module" src="js/classicPages.js"></script>
   </body>
 </html>
