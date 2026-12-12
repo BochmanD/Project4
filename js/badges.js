@@ -81,10 +81,9 @@ export const BADGES = [
   {
     id: "lantern-keeper",
     name: "Lantern Keeper",
-    description: "Not yet earnable.",
-    hint: "Find the GitHub link in the trench.",
-    howEarned: "Not yet earnable.",
-    earnable: false,
+    description: "Followed the friendly lure to the project repository.",
+    hint: "Find the anglerfish lure in the Deep Trench.",
+    howEarned: "Open the anglerfish card or its GitHub link.",
   },
   {
     id: "champion",

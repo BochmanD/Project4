@@ -201,3 +201,16 @@ space.
   "Deep Trench" from the zone data without a separate HUD label list.
 - Files changed: `js/world.js`, `js/palette.js`, `js/sprites.js`, and
   `docs/PROGRESS.md`.
+
+## Anglerfish GitHub Lure and Lantern Keeper
+
+- Added a terrain-anchored friendly anglerfish with a gently bobbing, time-based
+  glowing lure and the existing proximity, keyboard, and click interaction.
+- The info card now supports an optional HTTPS action link with
+  `target="_blank"` and `rel="noopener noreferrer"`. The lure card uses the
+  `trench.anglerfishIntro` and `trench.githubRepoUrl` content fields and awards
+  Lantern Keeper through `awardBadge()` on first open and link activation.
+- Documented the new `trench` content object in README.
+- Files changed: `data/content.json`, `js/trenchLure.js`, `js/infoCard.js`,
+  `js/sprites.js`, `js/main.js`, `js/badges.js`, `css/style.css`, `README.md`,
+  and `docs/PROGRESS.md`.

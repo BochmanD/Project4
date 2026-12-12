@@ -8,6 +8,10 @@
     { "id": "project-2", "title": "Project 2 \"Hour of Code\"", "shortDescription": "TODO: short project summary", "description": "TODO: Hour of Code project description", "tags": ["TODO: tag"], "links": [{"label":"TODO: link label","url":"TODO: https://example.com"}], "screenshots": [{"src":"../assets/projects/project-2-main.png","alt":"TODO: Hour of Code screenshot"},{"src":"../assets/projects/project-2-detail.png","alt":"TODO: Hour of Code detail screenshot"}] },
     { "id": "project-3", "title": "Project 3 \"Robotics\"", "shortDescription": "TODO: short project summary", "description": "TODO: Robotics project description", "tags": ["TODO: tag"], "links": [{"label":"TODO: link label","url":"TODO: https://example.com"}], "screenshots": [{"src":"../assets/projects/project-3-main.png","alt":"TODO: Robotics screenshot"},{"src":"../assets/projects/project-3-detail.png","alt":"TODO: Robotics detail screenshot"}] }
   ],
+  "trench": {
+    "anglerfishIntro": "TODO: A friendly anglerfish is keeping this GitHub project company.",
+    "githubRepoUrl": "https://github.com/BochmanD/Project4"
+  },
   "reefLanguages": [
     { "name": "TODO: language", "level": "TODO: level", "blurb": "TODO: short note" },
     { "name": "TODO: language", "level": "TODO: level", "blurb": "TODO: short note" },

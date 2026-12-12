@@ -136,6 +136,17 @@ const spriteMaps = {
   trenchPlankton: [
     "..V.", ".VVV", "..V.",
   ],
+  anglerfish: [
+    "..................OOO.....", ".................O..O......",
+    "................O...O......", "................O..O.......",
+    "...............O...O........", "......OOO......O..O.........",
+    ".....OkkkOOOOOOO.O..........", "....OkkkkkkkkkkkOOO.........",
+    "...OkkkkkkkkkkkkkkO.........", "..OkkkkkKkkkkkkkQO..........",
+    ".OkkkkkkkkkkkkkkkkO.........", "..OkkkkkkkkkkkkkkOO..........",
+    "...OOkkkkkkkkkkOO............", ".....OOOOOOOOOO..............",
+    "........O...O................", ".......OO...OO...............",
+  ],
+  anglerfishLure: [".Y.", "YVY", "YYY", ".Y."],
   chestCommonClosed: [
     "...OOOOOOOO...",
     "..OTTTTTTTTO..",

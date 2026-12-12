@@ -31,8 +31,16 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
   const body = document.createElement("p");
   body.className = "info-card-body";
 
+  const actionLink = document.createElement("a");
+  actionLink.className = "info-card-action";
+  actionLink.target = "_blank";
+  actionLink.rel = "noopener noreferrer";
+  actionLink.hidden = true;
+  let actionHandler = null;
+  actionLink.addEventListener("click", () => actionHandler?.());
+
   header.append(title, closeButton);
-  card.append(header, level, body);
+  card.append(header, level, body, actionLink);
   overlay.append(card);
   host.append(overlay);
 
@@ -51,6 +59,12 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
     if (!entry || overlay.hidden === false) return;
     title.textContent = entry.title ?? "";
     body.textContent = entry.blurb ?? "";
+    const action = entry.action;
+    const secureLink = typeof action?.href === "string" && action.href.startsWith("https://");
+    actionLink.hidden = !secureLink;
+    actionLink.textContent = secureLink ? action.label ?? "Open link" : "";
+    actionLink.href = secureLink ? action.href : "#";
+    actionHandler = secureLink && typeof action.onClick === "function" ? action.onClick : null;
     const meta = entry.label ?? (entry.level ? `Level: ${entry.level}` : "");
     level.textContent = meta;
     level.hidden = !meta;

@@ -31,6 +31,7 @@ let content = null;
 let projectPanel = null;
 let ships = null;
 let puzzleHost = null;
+let trenchLure = null;
 
 try {
   const { createInfoCard } = await import("./infoCard.js");
@@ -105,6 +106,16 @@ if (content && infoCard) {
       console.error("Ship initialization failed; project ship interactions are disabled.", error);
     }
   }
+  try {
+    const { createTrenchLure } = await import("./trenchLure.js");
+    trenchLure = createTrenchLure(
+      content.trench,
+      infoCard,
+      (badgeId) => badges?.awardBadge(badgeId),
+    );
+  } catch (error) {
+    console.error("Trench lure initialization failed; the anglerfish is disabled.", error);
+  }
 }
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
 const relaxedButton = document.querySelector("#relaxed-mode");
@@ -133,7 +144,8 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.key.toLowerCase() === "b" && !infoCard?.isOpen()) return;
   if (!isOverlayOpen() && ["e", "E", "Enter"].includes(event.key)) {
-    if (ships?.openNearby(player) || chests?.openNearby(player) || infoSpots?.openNearby(player)) event.preventDefault();
+    if (trenchLure?.openNearby(player) || ships?.openNearby(player)
+      || chests?.openNearby(player) || infoSpots?.openNearby(player)) event.preventDefault();
   }
 });
 canvas.addEventListener("pointerdown", (event) => {
@@ -142,7 +154,8 @@ canvas.addEventListener("pointerdown", (event) => {
   if (!bounds.width || !bounds.height) return;
   const worldX = (event.clientX - bounds.left) * VIEW_WIDTH / bounds.width + camera.x;
   const worldY = (event.clientY - bounds.top) * VIEW_HEIGHT / bounds.height + camera.y;
-  if (ships?.openAt(worldX, worldY) || chests?.openAt(worldX, worldY) || infoSpots?.openAt(worldX, worldY)) event.preventDefault();
+  if (trenchLure?.openAt(worldX, worldY) || ships?.openAt(worldX, worldY)
+    || chests?.openAt(worldX, worldY) || infoSpots?.openAt(worldX, worldY)) event.preventDefault();
 });
 
 function frame(timestamp) {
@@ -183,6 +196,7 @@ function frame(timestamp) {
   infoSpots?.draw(context, player, elapsed);
   chests?.draw(context, player, elapsed);
   ships?.draw(context, player);
+  trenchLure?.draw(context, player, elapsed);
   drawPlayer(context, player, elapsed);
   context.restore();
   drawHud(

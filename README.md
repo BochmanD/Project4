@@ -48,9 +48,12 @@ URL in the page footers with the repository URL.
 - `turtleGuide`: one object in an array with `title` and `blurb`.
 - `funFacts`: ten objects with `id`, `rarity` (`common`, `rare`, or
   `legendary`), and `text`; each chest references one fact by its id.
+- `trench`: an object with `anglerfishIntro` (the short card text) and
+  `githubRepoUrl` (the HTTPS repository URL opened by the anglerfish card).
 
 Replace the `TODO:` values with your own text while keeping the keys and array
-structure. The info cards read these arrays in order.
+structure. The info cards read the listed arrays in order; the trench card reads
+its named fields.
 
 ## Badge definitions
 
