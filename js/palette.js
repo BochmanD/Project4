@@ -34,4 +34,6 @@ export const PALETTE = Object.freeze({
   shorts: "#367b9b",
   shortsLight: "#5cacc0",
   snorkel: "#d7634f",
+  chessLightPiece: "#f4d69a",
+  chessDarkPiece: "#273b4d",
 });

@@ -32,6 +32,7 @@ let projectPanel = null;
 let ships = null;
 let puzzleHost = null;
 let trenchLure = null;
+let chessNpc = null;
 
 try {
   const { createInfoCard } = await import("./infoCard.js");
@@ -116,6 +117,15 @@ if (content && infoCard) {
   } catch (error) {
     console.error("Trench lure initialization failed; the anglerfish is disabled.", error);
   }
+  try {
+    const { createChessNpc } = await import("./chessNpc.js");
+    chessNpc = createChessNpc(content.island, infoCard, {
+      onChessOpen: () => input.setBlocked(true),
+      onChessClose: () => input.setBlocked(false),
+    });
+  } catch (error) {
+    console.error("Chess NPC initialization failed; island dialogue is disabled.", error);
+  }
 }
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
 const relaxedButton = document.querySelector("#relaxed-mode");
@@ -144,7 +154,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.key.toLowerCase() === "b" && !infoCard?.isOpen()) return;
   if (!isOverlayOpen() && ["e", "E", "Enter"].includes(event.key)) {
-    if (trenchLure?.openNearby(player) || ships?.openNearby(player)
+    if (chessNpc?.openNearby(player) || trenchLure?.openNearby(player) || ships?.openNearby(player)
       || chests?.openNearby(player) || infoSpots?.openNearby(player)) event.preventDefault();
   }
 });
@@ -154,7 +164,7 @@ canvas.addEventListener("pointerdown", (event) => {
   if (!bounds.width || !bounds.height) return;
   const worldX = (event.clientX - bounds.left) * VIEW_WIDTH / bounds.width + camera.x;
   const worldY = (event.clientY - bounds.top) * VIEW_HEIGHT / bounds.height + camera.y;
-  if (trenchLure?.openAt(worldX, worldY) || ships?.openAt(worldX, worldY)
+  if (chessNpc?.openAt(worldX, worldY) || trenchLure?.openAt(worldX, worldY) || ships?.openAt(worldX, worldY)
     || chests?.openAt(worldX, worldY) || infoSpots?.openAt(worldX, worldY)) event.preventDefault();
 });
 
@@ -171,6 +181,7 @@ function frame(timestamp) {
       updateOxygen(oxygenState, player, checkpointState.checkpoint, FIXED_STEP);
     }
     infoSpots?.update(player, FIXED_STEP);
+    chessNpc?.update(FIXED_STEP);
     badges?.syncProgress(
       infoSpots?.getProgress() ?? { discoveredSpotIds: [], completedZoneIds: [] },
       chests?.getProgress() ?? { openedChestIds: [] },
@@ -197,6 +208,7 @@ function frame(timestamp) {
   chests?.draw(context, player, elapsed);
   ships?.draw(context, player);
   trenchLure?.draw(context, player, elapsed);
+  chessNpc?.draw(context, player);
   drawPlayer(context, player, elapsed);
   context.restore();
   drawHud(
@@ -213,7 +225,8 @@ function frame(timestamp) {
 }
 
 function isOverlayOpen() {
-  return Boolean(infoCard?.isOpen() || projectPanel?.isOpen() || puzzleHost?.isOpen() || badges?.isPanelOpen());
+  return Boolean(infoCard?.isOpen() || projectPanel?.isOpen() || puzzleHost?.isOpen()
+    || chessNpc?.isChessActive() || badges?.isPanelOpen());
 }
 
 function syncRelaxedButton() {

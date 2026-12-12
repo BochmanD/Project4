@@ -5,7 +5,8 @@
 This is a static pixel-art side-scrolling ocean portfolio game for GitHub Pages.
 The player is a beach/swimming character who moves through the reef, kelp
 forest, twilight, seabed, trench, and island areas. Info spots, treasure,
-project ships, and classic portfolio pages are implemented; island chess
+project ships, and classic portfolio pages are implemented; the island has a
+chess NPC dialogue card and a local two-player board. A computer opponent
 remains future work.
 
 ## Current Structure
@@ -21,6 +22,8 @@ remains future work.
   collisions, and character draw selection.
 - `js/camera.js` - smooth, rounded, clamped camera tracking.
 - `js/classicProjects.js` - data-driven project cards and screenshot lightbox.
+- `js/chessNpc.js` - island NPC dialogue, interaction prompt, and toast.
+- `js/chess/chessHost.js` and `js/chess/chessBoard.js` - chess overlay and board.
 - `js/input.js` - keyboard input with a touch hook left for later.
 - `js/hud.js` - canvas depth, max depth, zone, oxygen, warning, and popup UI.
 - `js/oxygen.js` - oxygen constants, drain/refill, vents, low oxygen, and
@@ -32,7 +35,7 @@ remains future work.
 - `data/content.json` - placeholder personal portfolio content.
 - `about.html`, `classic.html`, and `projects.html` - data-driven classic
   portfolio pages.
-- `assets/` - reserved for future image assets; currently only `.gitkeep`.
+- `assets/` - profile/project placeholders and the local vendored chess.js ESM.
 - `README.md` - controls, mechanics, and local/Pages run instructions.
 
 ## Finished and Committed
@@ -85,7 +88,7 @@ space.
 
 ## Known Issues / Unfinished
 
-- Island chess NPC and match flow remain unimplemented.
+- Island scenery, NPC dialogue, and a two-player chess board are implemented; a computer opponent remains future work.
 - Personal text remains TODO placeholders.
 - No automated test suite or browser E2E setup exists; validate in Live Server
   and at GitHub Pages dimensions.
@@ -163,8 +166,7 @@ space.
 
 ## Next Planned Step
 
-1. Island chess: NPC, board, turn flow, and match state while keeping it
-   separate from the traversal modules.
+1. Optional island chess opponent, keeping it separate from traversal.
 
 
 ## Project Ships and Project Panel - Commit 1
@@ -236,3 +238,35 @@ space.
   preserved the Projects page nav and footer markup.
 - Files changed: `projects.html`, `js/classicProjects.js`, `css/style.css`,
   `README.md`, and `docs/PROGRESS.md`.
+
+## Island Scene and Chess NPC Dialogue
+
+- Added island sand details, grass tufts, a lighthouse silhouette, and a small
+  chess table with two stools using pre-rendered pixel sprites and terrain-aware
+  placement. The existing Island zone label remains driven by world zone data.
+- Added a friendly, interactive NPC with configurable `island.npcName` and
+  `island.dialogueLines`. Its info card offers Play chess and Maybe later;
+  playing closes the card and shows “Chess coming soon”. No match or island
+  access gate was added.
+- Documented the island content fields in README; info cards now support
+  optional choice buttons while retaining existing card behavior.
+- Files changed: `js/world.js`, `js/sprites.js`, `js/chessNpc.js`,
+  `js/infoCard.js`, `js/main.js`, `css/style.css`, `data/content.json`,
+  `README.md`, and `docs/PROGRESS.md`.
+
+## Island Chess Board
+
+- Added chess.js 1.4.0 as a local ESM module in `assets/vendor/`, with its
+  BSD-2-Clause license alongside it. Move legality, checks, castling, en
+  passant, promotion, and game results all come from chess.js.
+- Added a responsive pixel board with pre-rendered piece sprites, click/touch
+  and keyboard controls, legal/last-move/check highlights, promotion choices,
+  turn status, and move history. Both colors are controlled by the player.
+- Wired the NPC's Play chess choice to the guarded chess overlay. New game,
+  Skip, Close, Escape, pause behavior, and a friendly library-load error state
+  are available.
+- Documented local library use and board controls in README.
+- Files changed: `assets/vendor/chess.js`,
+  `assets/vendor/CHESS_JS_LICENSE.txt`, `js/chess/chessBoard.js`,
+  `js/chess/chessHost.js`, `js/chessNpc.js`, `js/main.js`, `js/sprites.js`,
+  `js/palette.js`, `css/style.css`, `README.md`, and `docs/PROGRESS.md`.

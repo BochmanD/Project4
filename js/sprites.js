@@ -63,6 +63,46 @@ const spriteMaps = {
     ".T.........T.............", "T..........T.............",
     "T..........T.............", "TT.........TT............",
   ],
+  islandGrass: [
+    ".....LL.....", "...LLlLL....", ".LLlLLlLLL...", "LLlLLlLLlLL..",
+    "..LLlLLlLL...", "....LLlLL....",
+  ],
+  islandSand: [
+    "..AA......", ".AtAA.....", "..ttA..a..", "...TtAAA..", ".....A....",
+  ],
+  chessTable: [
+    ".....OOOOOOO.....", "....OTTTTTTTO....", "...OTTttttTTTO...",
+    "...OTtATtATtTO...", "...OTTttttTTTO...", "....OTTTTTTTO....",
+    ".....OOOOOOO.....", "........O.........", "........O.........",
+    "..OOOO..O..OOOO...", ".OTTTTO.O.OTTTTO..",
+  ],
+  islandLighthouse: [
+    "......OOOOOO......", "......OQQQQO......", "......OYYYYO......",
+    "......OQQQQO......", "......OOOOOO......", "........OO.........",
+    ".......OTTO........", "......OTTTTO.......", ".....OTTTTTTO......",
+    "....OTTTTTTTTO.....", "...OTTTTTTTTTTO....", "..OTTTTTTTTTTTTO...",
+    ".OOOOOOOOOOOOOOOOO.", ".....OOOOOOO........",
+  ],
+  chessNpc: [
+    "......HHHH......", ".....HHHHHH.....", ".....OHssHO.....",
+    ".....OssGGO.....", "......OOOO......", "....OORRRROO....",
+    "...ORRRRRRRRO...", "...ORRRYYRRRO...", "...ORRRRRRRRO...",
+    "....OOOOOOOO....", ".....OBBBBO......", "....OBBBBBBO.....",
+    "....OOBBBOO......", ".....OO..OO......", ".....OO..OO......",
+    "....OOOO.OOOO....",
+  ],
+  chessWhiteKing: chessPieceMap("king", "Z"),
+  chessWhiteQueen: chessPieceMap("queen", "Z"),
+  chessWhiteRook: chessPieceMap("rook", "Z"),
+  chessWhiteBishop: chessPieceMap("bishop", "Z"),
+  chessWhiteKnight: chessPieceMap("knight", "Z"),
+  chessWhitePawn: chessPieceMap("pawn", "Z"),
+  chessBlackKing: chessPieceMap("king", "z"),
+  chessBlackQueen: chessPieceMap("queen", "z"),
+  chessBlackRook: chessPieceMap("rook", "z"),
+  chessBlackBishop: chessPieceMap("bishop", "z"),
+  chessBlackKnight: chessPieceMap("knight", "z"),
+  chessBlackPawn: chessPieceMap("pawn", "z"),
   coralBranch: [
     ".....O......", ".....C..O...", "....OCO.c...", "...OCCO.c...", "...C.O.CC...",
     "...c.O.C....", "..OCC.O.C...", "..C...O.c....", ".OCC...O.C...",
@@ -256,6 +296,7 @@ const paletteKeys = {
   t: "sand", a: "sandLight", C: "coral", c: "coralLight", P: "coralPink",
   X: "coralYellow", Q: "cloud", E: "sandBright", K: "kelp", k: "kelpLight",
   V: "planktonGlow",
+  Z: "chessLightPiece", z: "chessDarkPiece",
   A: "sandLight",   U: "earth",
 };
 
@@ -417,4 +458,23 @@ function tileMap(variant, seabed) {
     }).join(""));
   }
   return rows;
+}
+
+function chessPieceMap(type, fill) {
+  const crowns = {
+    king: ["......O......", ".....O@O.....", "......@......", "....O@@@@O..."],
+    queen: ["....O.@.O....", ".....O@O.....", "...O@@@@@O...", "....O@@@O...."],
+    rook: ["...O@.O.@O...", "...O@@@@@O...", "....O@@@O....", "....O@@@O...."],
+    bishop: ["......O......", ".....O@O.....", "....O@@@O....", ".....O@O....."],
+    knight: ["....OOOO......", "...O@@@O......", "..O@@@@OOO....", "..O@@@@@@O...."],
+    pawn: [".....OOO.....", "....O@@@O....", ".....OOO.....", "......O......"],
+  };
+  return [
+    ...crowns[type].map((row) => row.replaceAll("@", fill)),
+    ...[
+    ".....O@O.....", "....O@@@O....", "...O@@@@@O...",
+    "...O@@@@@O...", "....O@@@O....", ".....O@O.....",
+    "....O@@@O....", "...O@@@@@O...", "..OOOOOOOOO..",
+    ].map((row) => row.replaceAll("@", fill)),
+  ];
 }

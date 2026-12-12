@@ -14,6 +14,12 @@ const TRENCH_BASIN_X = 2700;
 const TRENCH_END = 2800;
 const ISLAND_APPROACH_START = 2800;
 const ISLAND_SHORE_THRESHOLD = WATER_LEVEL + 32;
+export const ISLAND_FEATURES = Object.freeze({
+  npcX: 3040,
+  tableX: 3100,
+  lighthouseX: 3150,
+  grassXs: [2868, 2940, 3120],
+});
 const TRENCH_FEATURES = [
   { x: 2650, sprite: "trenchRock", offset: 12, scale: 2 },
   { x: 2720, sprite: "trenchTubeWorm", offset: 18, scale: 2 },
@@ -212,11 +218,17 @@ function drawBeachAndIsland(ctx, time, cameraX) {
   drawTerrainCrossSection(ctx, cameraX);
   drawBeachSurface(ctx);
   drawIslandSurface(ctx, cameraX);
-  drawSprite(ctx, "palmShort", 2998 + Math.round(Math.sin(time * 0.7) * 2), getGroundHeight(3010) - 48, { scale: 2 });
+  const lighthouseX = ISLAND_FEATURES.lighthouseX;
+  drawSprite(ctx, "islandLighthouse", lighthouseX - 7, getGroundHeight(lighthouseX) - 72, { scale: 2 });
+  drawSprite(ctx, "palmShort", 2980 + Math.round(Math.sin(time * 0.7) * 2), getGroundHeight(2990) - 48, { scale: 2 });
   drawSprite(ctx, "palmLean", 3134 + Math.round(Math.sin(time * 0.7 + 1) * 2), getGroundHeight(3142) - 64, { scale: 2 });
   drawSprite(ctx, "coconut", 3056, getGroundHeight(3060) - 52);
   drawSprite(ctx, "grass", 2868, getGroundHeight(2870) - 5);
   drawSprite(ctx, "grass", 3120, getGroundHeight(3120) - 5);
+  drawSprite(ctx, "islandGrass", ISLAND_FEATURES.grassXs[1], getGroundHeight(ISLAND_FEATURES.grassXs[1]) - 9, { scale: 2 });
+  drawSprite(ctx, "islandSand", 2930, getGroundHeight(2930) - 2, { scale: 2 });
+  drawSprite(ctx, "islandSand", 3094, getGroundHeight(3094) - 2, { scale: 2, flipX: true });
+  drawSprite(ctx, "chessTable", ISLAND_FEATURES.tableX - 18, getGroundHeight(ISLAND_FEATURES.tableX) - 24, { scale: 2 });
 
   drawSprite(ctx, "palmTall", 62 + Math.round(Math.sin(time * 0.7) * 2), 154, { scale: 2 });
   drawSprite(ctx, "palmShort", 314 + Math.round(Math.sin(time * 0.7 + 1) * 2), 174, { scale: 2 });

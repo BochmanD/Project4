@@ -173,10 +173,36 @@ nav a[aria-current="page"] {
   display: none;
 }
 
+.info-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.info-card-actions[hidden] {
+  display: none;
+}
+
+.info-card-choice {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #f4c96b;
+  background: #193b55;
+  color: #f4f4e8;
+  font: inherit;
+  cursor: pointer;
+}
+
 .info-card-close:hover,
 .info-card-close:focus-visible,
 .info-card-action:hover,
 .info-card-action:focus-visible {
+  background: #f4c96b;
+  color: #102c46;
+}
+
+.info-card-choice:hover,
+.info-card-choice:focus-visible {
   background: #f4c96b;
   color: #102c46;
 }
@@ -337,6 +363,189 @@ nav a[aria-current="page"] {
   background: #102c46;
   color: #f4c96b;
   font: 0.75rem "Courier New", monospace;
+}
+
+.chess-toast {
+  position: absolute;
+  z-index: 4;
+  top: 3.3rem;
+  left: 0.75rem;
+  max-width: min(20rem, calc(100% - 1.5rem));
+  padding: 0.55rem 0.7rem;
+  border: 2px solid #f4c96b;
+  background: #102c46;
+  color: #f4c96b;
+  font: 0.75rem "Courier New", monospace;
+}
+
+.chess-toast[hidden] {
+  display: none;
+}
+
+.chess-host-overlay {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  background: #071d31e8;
+}
+
+.chess-host-overlay[hidden] {
+  display: none;
+}
+
+.chess-host-panel {
+  width: min(56rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(0.65rem, 2vw, 1rem);
+  border: 2px solid #f4c96b;
+  outline: 2px solid #102c46;
+  background: #102c46;
+  color: #f4f4e8;
+  font-family: "Courier New", monospace;
+}
+
+.chess-host-header,
+.chess-host-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.chess-host-header h2 {
+  margin: 0;
+  color: #f4c96b;
+  font-size: 1.05rem;
+}
+
+.chess-host-turn {
+  min-height: 1.25em;
+  margin: 0.75rem 0;
+  color: #f4c96b;
+  font-size: 0.9rem;
+}
+
+.chess-host-content {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(8rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.chess-board-region {
+  min-width: 0;
+}
+
+.chess-board-mount {
+  display: grid;
+  justify-items: center;
+}
+
+.chess-board-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 2px solid #17283a;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.chess-board-canvas:focus-visible {
+  outline: 3px solid #f4c96b;
+  outline-offset: 3px;
+}
+
+.chess-board-help {
+  max-width: 22rem;
+  margin: 0.45rem 0 0;
+  color: #c3d2db;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.chess-history-panel h3 {
+  margin: 0 0 0.4rem;
+  color: #f4c96b;
+  font-size: 0.85rem;
+}
+
+.chess-move-list {
+  list-style: none;
+  max-height: min(15rem, 48vh);
+  overflow: auto;
+  margin: 0;
+  padding: 0.45rem 0.45rem 0.45rem 2rem;
+  border: 1px solid #486275;
+  background: #071d31;
+  color: #c3d2db;
+  font-size: 0.75rem;
+}
+
+.chess-host-footer {
+  justify-content: flex-start;
+  margin-top: 0.8rem;
+}
+
+.chess-host-close,
+.chess-host-button,
+.chess-promotion-choice {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #f4c96b;
+  background: #193b55;
+  color: #f4f4e8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chess-host-skip {
+  margin-left: auto;
+}
+
+.chess-host-close:hover,
+.chess-host-close:focus-visible,
+.chess-host-button:hover,
+.chess-host-button:focus-visible,
+.chess-promotion-choice:hover,
+.chess-promotion-choice:focus-visible {
+  background: #f4c96b;
+  color: #102c46;
+}
+
+.chess-promotion-mount {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.chess-promotion-mount[hidden] {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .chess-host-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .chess-history-panel {
+    max-height: 6.8rem;
+    overflow: auto;
+  }
+
+  .chess-move-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    max-height: 4.5rem;
+    padding-left: 1.7rem;
+  }
 }
 
 #game {

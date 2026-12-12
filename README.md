@@ -22,8 +22,11 @@ modules.
   its marker. Ship 2 has a sliding-block puzzle and Ship 3 has a rotating-gear
   puzzle; both can be reset or skipped without penalty. Relaxed mode shows hints.
   Open the badge panel with **B** or its HUD button; **Esc** closes panels.
-- Info cards, project panels, puzzles, and the badge panel pause movement and
-  oxygen; badge toasts do not.
+- Info cards, project panels, puzzles, the chess board, and the badge panel pause
+  movement and oxygen; badge toasts do not.
+- The island chess table opens a two-player test board; both sides are human.
+  Select pieces and destinations by click/tap or arrow keys plus Enter/Space.
+  Chess rules are provided by the locally vendored chess.js module.
 
 ## Run locally
 
@@ -57,6 +60,9 @@ has a placeholder GitHub URL.
   `legendary`), and `text`; each chest references one fact by its id.
 - `trench`: an object with `anglerfishIntro` (the short card text) and
   `githubRepoUrl` (the HTTPS repository URL opened by the anglerfish card).
+- `island`: an object with `npcName` and `dialogueLines` for the island's
+  chess NPC's name and dialogue. The Play chess choice opens the local two-
+  player chess board; there is no computer opponent.
 - The About page reuses `reefLanguages`, `kelpHobbies`, and
   `twilightMilestones` for language levels, hobbies, and the milestone timeline.
 - The Projects page renders each `projects` entry as a card; screenshot paths
@@ -66,6 +72,10 @@ has a placeholder GitHub URL.
 Replace the `TODO:` values with your own text while keeping the keys and array
 structure. The info cards read the listed arrays in order; the trench card reads
 its named fields.
+
+The game uses the chess.js 1.4.0 ESM build from `assets/vendor/chess.js` so it
+works without a build step or CDN. Its BSD-2-Clause license is in
+`assets/vendor/CHESS_JS_LICENSE.txt`.
 
 ## Badge definitions
 

@@ -38,9 +38,11 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
   actionLink.hidden = true;
   let actionHandler = null;
   actionLink.addEventListener("click", () => actionHandler?.());
+  const actionButtons = document.createElement("div");
+  actionButtons.className = "info-card-actions";
 
   header.append(title, closeButton);
-  card.append(header, level, body, actionLink);
+  card.append(header, level, body, actionLink, actionButtons);
   overlay.append(card);
   host.append(overlay);
 
@@ -65,6 +67,17 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
     actionLink.textContent = secureLink ? action.label ?? "Open link" : "";
     actionLink.href = secureLink ? action.href : "#";
     actionHandler = secureLink && typeof action.onClick === "function" ? action.onClick : null;
+    const buttons = Array.isArray(entry.actions) ? entry.actions : [];
+    actionButtons.replaceChildren(...buttons.map(({ label, onClick }) => {
+      const button = document.createElement("button");
+      button.className = "info-card-choice";
+      button.type = "button";
+      button.textContent = label ?? "Continue";
+      button.addEventListener("click", () => onClick?.());
+      return button;
+    }));
+    actionButtons.hidden = buttons.length === 0;
+    closeButton.hidden = buttons.length > 0;
     const meta = entry.label ?? (entry.level ? `Level: ${entry.level}` : "");
     level.textContent = meta;
     level.hidden = !meta;
@@ -72,7 +85,7 @@ export function createInfoCard({ onOpen = () => {}, onClose = () => {} } = {}) {
     overlay.hidden = false;
     overlay.setAttribute("aria-hidden", "false");
     onOpen();
-    closeButton.focus();
+    (buttons.length > 0 ? actionButtons.querySelector("button") : closeButton)?.focus();
   };
 
   closeButton.addEventListener("click", close);
