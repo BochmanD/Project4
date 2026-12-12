@@ -379,3 +379,49 @@ nav a[aria-current="page"] {
     padding: 0.25rem 0.4rem;
   }
 }
+
+.project-overlay,
+.puzzle-overlay {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 0.6rem;
+  background: #071d31e8;
+  font-family: "Courier New", monospace;
+}
+.project-overlay[hidden],
+.puzzle-overlay[hidden] { display: none; }
+.project-panel,
+.puzzle-panel {
+  width: min(38rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 3px solid #f4c96b;
+  outline: 2px solid #102c46;
+  background: #102c46;
+  color: #f4f4e8;
+  image-rendering: pixelated;
+}
+.project-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.project-header h2 { margin: 0; color: #f4c96b; }
+.project-close, .project-gallery-controls button, .puzzle-actions button, .puzzle-grid button {
+  padding: 0.4rem 0.55rem; border: 2px solid #f4c96b; background: #193b55; color: #f4f4e8; font: inherit; cursor: pointer;
+}
+.project-panel > p { white-space: pre-wrap; line-height: 1.45; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
+.project-tags li { border: 1px solid #f4c96b; padding: 0.25rem 0.4rem; }
+.project-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.project-links a { color: #f4c96b; text-decoration: underline; }
+.project-gallery { margin-top: 0.75rem; text-align: center; }
+.project-gallery img { display: block; width: min(100%, 480px); height: auto; max-height: 45vh; object-fit: contain; margin: auto; image-rendering: pixelated; border: 2px solid #c3d2db; }
+.project-image-alt { color: #c3d2db; }
+.project-gallery-controls { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+.puzzle-grid { display: grid; grid-template-columns: repeat(3, minmax(3rem, 4rem)); justify-content: center; gap: 0.25rem; margin: 1rem; }
+.puzzle-grid button { min-height: 3rem; font-size: 1.2rem; }
+.puzzle-actions { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+.puzzle-hint { min-height: 1.2em; color: #f4c96b; }
+@media (max-width: 520px) { .project-panel, .puzzle-panel { max-height: 96%; } }

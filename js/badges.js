@@ -60,10 +60,9 @@ export const BADGES = [
   {
     id: "ship-1",
     name: "Ship 1",
-    description: "Not yet earnable.",
-    hint: "A project ship will be added later.",
-    howEarned: "Not yet earnable.",
-    earnable: false,
+    description: "Discovered the first project ship.",
+    hint: "Visit the first sunken ship.",
+    howEarned: "Visit Ship 1.",
   },
   {
     id: "ship-2",

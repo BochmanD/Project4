@@ -38,7 +38,7 @@ URL in the page footers with the repository URL.
 
 - `name`, `title`, and `about`: short strings for the portfolio identity and bio.
 - `interests`: an array of interest strings.
-- `projects`: an array of objects with `name` and `description`.
+- `projects`: an array of objects with `id`, `title`, `shortDescription`, `description`, `tags`, `links`, and `screenshots` (`src` and `alt`).
 - `reefLanguages`: four objects with `name`, `level`, and `blurb`.
 - `kelpHobbies`: four objects with `name` and `blurb`.
 - `twilightMilestones`: four objects with `year`, `title`, and `blurb`.
@@ -55,3 +55,10 @@ Edit the `BADGES` array in `js/badges.js`. Each definition has `id`, `name`,
 `description`, `hint`, and `howEarned`; set `earnable: false` for future badges
 that should remain locked. Earned badge ids are saved separately from other
 progress.
+
+
+Project screenshot placeholders (replace these files, keeping filenames or updating `data/content.json`):
+
+- `assets/projects/project-1-main.png`, `assets/projects/project-1-detail.png`
+- `assets/projects/project-2-main.png`, `assets/projects/project-2-detail.png`
+- `assets/projects/project-3-main.png`, `assets/projects/project-3-detail.png`

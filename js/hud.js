@@ -10,11 +10,12 @@ export function drawHud(
   showDebug = false,
   infoSpots = null,
   chests = null,
+  ships = null,
 ) {
   const zone = getZoneAt(player.x + player.width / 2, player.y + player.height / 2);
   const depth = Math.max(0, Math.round((player.y + player.height - WATER_SURFACE) / 10));
   ctx.fillStyle = withAlpha(PALETTE.outline, 0.88);
-  ctx.fillRect(6, 6, 184, 45);
+  ctx.fillRect(6, 6, 230, 45);
   ctx.fillStyle = PALETTE.cloud;
   ctx.font = "7px monospace";
   ctx.textBaseline = "top";
@@ -30,6 +31,7 @@ export function drawHud(
     if (chests) {
       ctx.fillText(`Chests ${chests.openedCount}/${chests.totalCount}`, 75, 39);
     }
+    if (ships) ctx.fillText(`Ships ${ships.visitedCount}/${ships.totalCount}`, 145, 39);
   }
 
   if (showDebug) drawDebug(ctx, player);

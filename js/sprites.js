@@ -110,6 +110,21 @@ const spriteMaps = {
     "..O..KKKKKK..O.....",
     "...OOO....OOO......",
   ],
+  projectShip1: [
+    "....................", "......OOOOOO........", "....OOSSSSSSOO.......",
+    "..OOSSSSSSSSSSSOO.....", "OOSSSSSSSSSSSSSSSOO...", "OOOOOOOOOOOOOOOOOOOO",
+    "..TTTTTTTTTTTTTTTT..", "...TTTTTTTTTTTTTT...", "....TTTTTTTTTTTT....",
+  ],
+  projectShip2: [
+    "....................", "........OOOO........", "......OOSSSSOO......",
+    "....OOSSSSSSSSSOO....", "..OOSSSSSSSSSSSSSOO..", "OOOOOOOOOOOOOOOOOOOO",
+    "..TTTTTTTTTTTTTTTT..", "...TTTTTTTTTTTTTT...", "....TTTTTTTTTTTT....",
+  ],
+  projectShip3: [
+    "....................", "....OOOOOOOO........", "..OOSSSSSSSSOO.......",
+    "OOSSSSSSSSSSSSSOO....", "SSSSSSSSSSSSSSSSSSOO.", "OOOOOOOOOOOOOOOOOOOO",
+    "..TTTTTTTTTTTTTTTT..", "...TTTTTTTTTTTTTT...", "....TTTTTTTTTTTT....",
+  ],
   chestCommonClosed: [
     "...OOOOOOOO...",
     "..OTTTTTTTTO..",

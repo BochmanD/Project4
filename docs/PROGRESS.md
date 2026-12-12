@@ -169,3 +169,11 @@ space.
    separate from the traversal modules.
 3. Classic view: replace `classic.html` with the traditional portfolio layout;
   finish About/Projects and connect `data/content.json`.
+
+
+## Project Ships and Project Panel - Commit 1
+
+- Added three terrain-aware seabed ships, visited ship storage, HUD counter, Ship 1 award, and a scrollable project detail/gallery panel.
+- Added three project content entries and six pixel placeholder screenshots; README lists replacement filenames.
+- Added root agent guidance for reading handoff docs and following project conventions.
+- Files changed: `AGENTS.md`, `data/content.json`, `assets/projects/`, `js/ships.js`, `js/projectPanel.js`, `js/sprites.js`, `js/hud.js`, `js/main.js`, `css/style.css`, `README.md`, and `docs/PROGRESS.md`.

@@ -28,6 +28,9 @@ let badges = null;
 let infoSpots = null;
 let chests = null;
 let content = null;
+let projectPanel = null;
+let ships = null;
+let puzzleHost = null;
 
 try {
   const { createInfoCard } = await import("./infoCard.js");
@@ -62,6 +65,15 @@ try {
 
 if (content && infoCard) {
   try {
+    const { createProjectPanel } = await import("./projectPanel.js");
+    projectPanel = createProjectPanel({
+      onOpen: () => input.setBlocked(true),
+      onClose: () => input.setBlocked(false),
+    });
+  } catch (error) {
+    console.error("Project panel initialization failed; project interactions are disabled.", error);
+  }
+  try {
     const { createInfoSpots } = await import("./infospots.js");
     infoSpots = createInfoSpots(content, infoCard);
   } catch (error) {
@@ -73,6 +85,14 @@ if (content && infoCard) {
     chests = createChests(content.funFacts, infoCard);
   } catch (error) {
     console.error("Chest initialization failed; chests are disabled.", error);
+  }
+  if (projectPanel) {
+    try {
+      const { createShips } = await import("./ships.js");
+      ships = createShips(content.projects || [], projectPanel, null, badges);
+    } catch (error) {
+      console.error("Ship initialization failed; project ship interactions are disabled.", error);
+    }
   }
 }
 const camera = createCamera(WORLD_WIDTH, WORLD_HEIGHT, VIEW_WIDTH, VIEW_HEIGHT);
@@ -101,17 +121,17 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (event.key.toLowerCase() === "b" && !infoCard?.isOpen()) return;
-  if (!infoCard?.isOpen() && !badges?.isPanelOpen() && ["e", "E", "Enter"].includes(event.key)) {
-    if (chests?.openNearby(player) || infoSpots?.openNearby(player)) event.preventDefault();
+  if (!isOverlayOpen() && ["e", "E", "Enter"].includes(event.key)) {
+    if (ships?.openNearby(player) || chests?.openNearby(player) || infoSpots?.openNearby(player)) event.preventDefault();
   }
 });
 canvas.addEventListener("pointerdown", (event) => {
-  if (infoCard?.isOpen()) return;
+  if (isOverlayOpen()) return;
   const bounds = canvas.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const worldX = (event.clientX - bounds.left) * VIEW_WIDTH / bounds.width + camera.x;
   const worldY = (event.clientY - bounds.top) * VIEW_HEIGHT / bounds.height + camera.y;
-  if (chests?.openAt(worldX, worldY) || infoSpots?.openAt(worldX, worldY)) event.preventDefault();
+  if (ships?.openAt(worldX, worldY) || chests?.openAt(worldX, worldY) || infoSpots?.openAt(worldX, worldY)) event.preventDefault();
 });
 
 function frame(timestamp) {
@@ -119,7 +139,7 @@ function frame(timestamp) {
   accumulator += Math.min((timestamp - previousTime) / 1000, MAX_FRAME_TIME);
   previousTime = timestamp;
   while (accumulator >= FIXED_STEP) {
-    if (!infoCard?.isOpen() && !badges?.isPanelOpen()) {
+    if (!isOverlayOpen()) {
       if (!oxygenState.recovering) {
         updatePlayer(player, input.getMovement(), FIXED_STEP);
         updateCheckpoints(checkpointState, player, FIXED_STEP);
@@ -151,6 +171,7 @@ function frame(timestamp) {
   context.translate(-Math.round(camera.x), -Math.round(camera.y));
   infoSpots?.draw(context, player, elapsed);
   chests?.draw(context, player, elapsed);
+  ships?.draw(context, player);
   drawPlayer(context, player, elapsed);
   context.restore();
   drawHud(
@@ -161,8 +182,13 @@ function frame(timestamp) {
     showDebug,
     infoSpots?.getStatus(),
     chests?.getStatus(),
+    ships?.getStatus(),
   );
   requestAnimationFrame(frame);
+}
+
+function isOverlayOpen() {
+  return Boolean(infoCard?.isOpen() || projectPanel?.isOpen() || puzzleHost?.isOpen() || badges?.isPanelOpen());
 }
 
 function syncRelaxedButton() {
